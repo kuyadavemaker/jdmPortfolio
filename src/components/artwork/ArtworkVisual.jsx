@@ -8,9 +8,11 @@ export function ArtworkVisual({
   imgClassName = "object-cover",
 }) {
   const [imgError, setImgError] = useState(false);
+  const [imgLoaded, setImgLoaded] = useState(false);
 
   useEffect(() => {
     setImgError(false);
+    setImgLoaded(false);
   }, [image]);
 
   if (image && !imgError) {
@@ -19,9 +21,13 @@ export function ArtworkVisual({
         <img
           src={image}
           alt={title}
+          onLoad={() => setImgLoaded(true)}
           onError={() => setImgError(true)}
           loading="lazy"
-          className={`w-full h-full ${imgClassName}`}
+          decoding="async"
+          className={`w-full h-full transition-opacity duration-300 ${
+            imgLoaded ? "opacity-100" : "opacity-0"
+          } ${imgClassName}`}
         />
       </div>
     );

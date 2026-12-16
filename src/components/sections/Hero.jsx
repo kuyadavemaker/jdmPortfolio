@@ -20,6 +20,7 @@ const orbitingInterests = [
 
 export function Hero() {
   const [imgError, setImgError] = useState(false);
+  const [imgLoaded, setImgLoaded] = useState(false);
   const [activeOrbitIcon, setActiveOrbitIcon] = useState(null);
   const [orbitLabelsPinned, setOrbitLabelsPinned] = useState(false);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(() =>
@@ -294,8 +295,13 @@ export function Hero() {
                     <img
                       src={personalInfo.avatar}
                       alt={personalInfo.name}
+                      fetchPriority="high"
+                      decoding="async"
+                      onLoad={() => setImgLoaded(true)}
                       onError={() => setImgError(true)}
-                      className="h-full w-full rounded-full object-cover object-top"
+                      className={`h-full w-full rounded-full object-cover object-top transition-opacity duration-300 ${
+                        imgLoaded ? "opacity-100" : "opacity-0"
+                      }`}
                     />
                   ) : (
                     <div className="flex h-full w-full items-center justify-center rounded-full bg-[#111114] font-mono text-2xl font-bold text-[#F2F2F2]">

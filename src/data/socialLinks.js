@@ -1,7 +1,7 @@
 export const personalInfo = {
   name: "James Dave Manguilimotan",
   monogram: "JDM.",
-  avatar: "/images/profile/avatar.png",
+  avatar: "/images/profile/avatar-profile.jpg",
   title: "Aspiring Full-Stack Developer / Art Enthusiast",
   introLabel: "ASPIRING FULL-STACK DEVELOPER / ART ENTHUSIAST",
   tagline: "Creating through code, expressing through art.",

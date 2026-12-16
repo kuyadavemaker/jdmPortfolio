@@ -4,6 +4,7 @@ import { CheckCircle2 } from "lucide-react";
 
 export function About() {
   const [imgError, setImgError] = useState(false);
+  const [imgLoaded, setImgLoaded] = useState(false);
 
   return (
     <section id="about" className="py-12 md:py-16 border-t border-[#29292F] relative bg-[#0B0B0D]">
@@ -18,8 +19,12 @@ export function About() {
                     <img
                       src={personalInfo.avatar}
                       alt={`${personalInfo.name} portrait`}
+                      decoding="async"
+                      onLoad={() => setImgLoaded(true)}
                       onError={() => setImgError(true)}
-                      className="w-full h-full object-cover object-top"
+                      className={`w-full h-full object-cover object-top transition-opacity duration-300 ${
+                        imgLoaded ? "opacity-100" : "opacity-0"
+                      }`}
                       loading="lazy"
                     />
                     <div className="theme-dark-overlay absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#0B0B0D]/90 via-[#0B0B0D]/50 to-transparent p-4 text-left">

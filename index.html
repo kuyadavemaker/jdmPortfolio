@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0B0B0D" />
+    <meta name="description" content="James Dave — Personal Portfolio of an IT Student, Aspiring Software Developer, and Traditional &amp; Digital Art Enthusiast." />
+    <title>James Dave — Portfolio &amp; Art Gallery</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <!-- Open Graph / Social Preview -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="James Dave — Portfolio &amp; Art Gallery" />
+    <meta property="og:description" content="Personal portfolio of an IT student, aspiring full-stack developer, and traditional &amp; digital artist." />
+    <meta property="og:image" content="/images/profile/avatar.png" />
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="James Dave — Portfolio &amp; Art Gallery" />
+    <meta name="twitter:description" content="Personal portfolio of an IT student, aspiring full-stack developer, and traditional &amp; digital artist." />
+    <meta name="twitter:image" content="/images/profile/avatar.png" />
+    <style>
+      :root {
+        --loader-background: var(--bg-main, #0B0B0D);
+        --loader-foreground: var(--text-primary, #F2F2F2);
+        --loader-border: var(--border, #29292F);
+        --loader-muted: var(--text-secondary, #92929A);
+      }
+
+      html[data-theme="light"] {
+        --loader-background: var(--bg-main, #F4F2ED);
+        --loader-foreground: var(--text-primary, #22211F);
+        --loader-border: var(--border, #D8D4CC);
+        --loader-muted: var(--text-secondary, #55534F);
+      }
+
+      .portfolio-loader {
+        position: fixed;
+        inset: 0;
+        z-index: 20000;
+        display: grid;
+        place-items: center;
+        background: var(--loader-background);
+        color: var(--loader-foreground);
+        opacity: 1;
+        transition: opacity 260ms ease-out;
+      }
+
+      .portfolio-loader.is-ready {
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      .portfolio-loader__content {
+        display: grid;
+        justify-items: center;
+        gap: 1.15rem;
+      }
+
+      .portfolio-loader__mark {
+        position: relative;
+        display: grid;
+        width: 4.5rem;
+        height: 4.5rem;
+        place-items: center;
+      }
+
+      .portfolio-loader__ring {
+        position: absolute;
+        inset: 0;
+        border: 1px solid var(--loader-border);
+        border-top-color: var(--loader-muted);
+        border-radius: 50%;
+        animation: portfolio-loader-rotate 1.8s linear infinite;
+        will-change: transform;
+      }
+
+      .portfolio-loader__initials {
+        font-family: "JetBrains Mono", "IBM Plex Mono", monospace;
+        font-size: 1.2rem;
+        font-weight: 500;
+        letter-spacing: 0.16em;
+        transform: translateX(0.08em);
+        animation: portfolio-loader-reveal 420ms cubic-bezier(0.2, 0.7, 0.25, 1) both;
+      }
+
+      .portfolio-loader__caption {
+        color: var(--loader-muted);
+        font-family: "JetBrains Mono", "IBM Plex Mono", monospace;
+        font-size: 0.58rem;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+      }
+
+      .portfolio-loader__progress {
+        width: 7rem;
+        height: 2px;
+        overflow: hidden;
+        background: var(--loader-border);
+      }
+
+      .portfolio-loader__progress span {
+        display: block;
+        width: 36%;
+        height: 100%;
+        background: var(--loader-foreground);
+        animation: portfolio-loader-progress 900ms cubic-bezier(0.55, 0, 0.45, 1) infinite;
+        will-change: transform;
+      }
+
+      @keyframes portfolio-loader-rotate {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      @keyframes portfolio-loader-reveal {
+        from {
+          opacity: 0;
+          transform: translateY(4px) scale(0.94);
+        }
+
+        to {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+      }
+
+      @keyframes portfolio-loader-progress {
+        from {
+          transform: translateX(-110%);
+        }
+
+        to {
+          transform: translateX(290%);
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .portfolio-loader {
+          transition: none;
+        }
+
+        .portfolio-loader__ring,
+        .portfolio-loader__initials,
+        .portfolio-loader__progress span {
+          animation: none;
+        }
+
+        .portfolio-loader__progress span {
+          transform: none;
+        }
+      }
+    </style>
+    <script>
+      const savedTheme = window.localStorage.getItem("portfolio-theme");
+      const initialTheme = savedTheme === "light" ? "light" : "dark";
+      document.documentElement.dataset.theme = initialTheme;
+      document.documentElement.classList.toggle("dark", initialTheme === "dark");
+    </script>
+    <!-- Google Fonts: Inter & JetBrains Mono / IBM Plex Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,300;0,400;0,500;0,600;1,400&family=Inter:wght@200;300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+  </head>
+  <body class="bg-[#0B0B0D] text-[#F2F2F2] antialiased selection:bg-white/10 selection:text-white min-h-screen font-sans">
+    <div id="portfolio-loader" class="portfolio-loader" role="status" aria-label="Loading portfolio">
+      <div class="portfolio-loader__content">
+        <div class="portfolio-loader__mark">
+          <span class="portfolio-loader__ring" aria-hidden="true"></span>
+          <span class="portfolio-loader__initials">JDM</span>
+        </div>
+        <span class="portfolio-loader__caption">Loading portfolio</span>
+        <div class="portfolio-loader__progress" aria-hidden="true">
+          <span></span>
+        </div>
+      </div>
+    </div>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

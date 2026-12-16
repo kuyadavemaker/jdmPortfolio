@@ -98,7 +98,7 @@ export function CreativeTools() {
                           [project.id]: true,
                         }));
                       }}
-                      loading="lazy"
+                      decoding="async"
                       className="absolute inset-0 h-full w-full object-contain md:object-cover md:object-top md:transition-transform md:duration-500 md:group-hover:scale-105"
                     />
                   )}

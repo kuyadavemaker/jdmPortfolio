@@ -25,7 +25,6 @@ export function About() {
                       className={`w-full h-full object-cover object-top transition-opacity duration-300 ${
                         imgLoaded ? "opacity-100" : "opacity-0"
                       }`}
-                      loading="lazy"
                     />
                     <div className="theme-dark-overlay absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#0B0B0D]/90 via-[#0B0B0D]/50 to-transparent p-4 text-left">
                       <h3 className="text-base font-semibold text-[#F2F2F2]">

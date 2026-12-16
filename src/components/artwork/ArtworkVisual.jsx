@@ -23,7 +23,6 @@ export function ArtworkVisual({
           alt={title}
           onLoad={() => setImgLoaded(true)}
           onError={() => setImgError(true)}
-          loading="lazy"
           decoding="async"
           className={`w-full h-full transition-opacity duration-300 ${
             imgLoaded ? "opacity-100" : "opacity-0"

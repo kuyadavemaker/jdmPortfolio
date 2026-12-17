@@ -394,9 +394,11 @@ export function ArtworkComments({
                         className="p-3 text-sm space-y-1.5 border-b border-[#29292F]/70 last:border-0"
                       >
                         <div className="flex items-center justify-between gap-2">
-                          <span className="font-mono font-medium text-[#F2F2F2] truncate flex items-center gap-1.5 min-w-0">
+                          <span className="font-mono font-medium text-[#F2F2F2] flex items-center gap-1.5 min-w-0 flex-1">
                             <User className="w-3.5 h-3.5 text-[#92929A] shrink-0" />
-                            <span className="truncate">{comment.author || "Anonymous Visitor"}</span>
+                            <span className="min-w-0 break-words sm:truncate">
+                              {comment.author || "Anonymous Visitor"}
+                            </span>
                           </span>
                           <div className="flex items-center gap-1.5 shrink-0">
                             {comment.timestamp && (
@@ -556,14 +558,14 @@ export function ArtworkComments({
                     onChange={(event) => setAuthor(event.target.value)}
                     placeholder="Your name or handle (optional)"
                     maxLength={40}
-                    className="w-full min-h-10 px-3 py-2 text-base sm:text-sm bg-[#111114] border border-[#29292F] text-[#F2F2F2] placeholder:text-[#65656D] focus-visible:outline-none"
+                    className="artwork-comment-field w-full min-h-10 px-3 py-2 text-base sm:text-sm rounded-sm bg-[#111114] border border-[#29292F] text-[#F2F2F2] placeholder:text-[#65656D] focus-visible:outline-none"
                   />
                 </>
               )}
               <label htmlFor={`comment-${artworkId}`} className="sr-only">
                 Your comment
               </label>
-              <div className="relative flex min-h-14 items-center rounded-xl border border-[#29292F] bg-[#111114] focus-within:border-[#3D3D47] transition-colors">
+              <div className="relative flex min-h-14 items-center rounded-sm border border-[#29292F] bg-[#111114] focus-within:border-[#3D3D47] transition-colors">
                 <textarea
                   id={`comment-${artworkId}`}
                   ref={messageRef}
@@ -573,7 +575,7 @@ export function ArtworkComments({
                   placeholder="Write a comment..."
                   maxLength={500}
                   required
-                  className="w-full min-h-11 max-h-28 px-3 py-2.5 pr-14 text-base sm:text-sm bg-transparent text-[#F2F2F2] placeholder:text-[#65656D] focus-visible:outline-none resize-none overflow-y-hidden"
+                  className="artwork-comment-field w-full min-h-11 max-h-28 px-3 py-2.5 pr-14 text-base sm:text-sm bg-transparent text-[#F2F2F2] placeholder:text-[#65656D] focus-visible:outline-none resize-none overflow-y-hidden"
                 />
                 <button
                   type="submit"

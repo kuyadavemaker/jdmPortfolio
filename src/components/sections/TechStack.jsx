@@ -47,7 +47,36 @@ export function TechStack() {
   };
 
   const getTechIcon = (iconKey) => {
-    const iconClass = "w-3.5 h-3.5 text-[#92929A] flex-shrink-0";
+    const toneByIcon = {
+      js: "yellow",
+      ts: "blue",
+      react: "cyan",
+      mobile: "violet",
+      html: "orange",
+      css: "blue",
+      tailwind: "cyan",
+      styled: "pink",
+      vite: "violet",
+      lint: "green",
+      format: "slate",
+      php: "violet",
+      node: "green",
+      python: "blue",
+      mysql: "orange",
+      postgres: "blue",
+      supabase: "green",
+      firebase: "orange",
+      laravel: "rose",
+      git: "orange",
+      github: "slate",
+      vscode: "blue",
+      figma: "rose",
+      postman: "orange",
+      claude: "violet",
+      codex: "violet",
+      antigravity: "cyan",
+    };
+    const iconClass = `w-3.5 h-3.5 flex-shrink-0 tech-icon tech-icon--${toneByIcon[iconKey] || "slate"}`;
     switch (iconKey) {
       case "js":
       case "ts":
@@ -137,16 +166,13 @@ export function TechStack() {
               className="bg-[#101013] border border-[#29292F] rounded-sm p-4 sm:p-6 shadow-bryl-card flex flex-col"
             >
               {/* Category Header */}
-              <div className="flex items-center justify-between pb-2.5 sm:pb-3 border-b border-[#29292F] mb-3 sm:mb-3.5">
+              <div className="flex items-center pb-2.5 sm:pb-3 border-b border-[#29292F] mb-3 sm:mb-3.5">
                 <div className="flex items-center gap-2 min-w-0">
                   {getCategoryIcon(category.id)}
                   <h3 className="font-semibold text-sm sm:text-lg text-[#F2F2F2] truncate">
                     {category.name}
                   </h3>
                 </div>
-                <span className="font-mono text-[10px] uppercase text-[#65656D] tracking-widest flex-shrink-0 ml-2">
-                  {category.items.length} Tools
-                </span>
               </div>
 
               {/* Items Sub-grid (2 columns on mobile & desktop) */}

@@ -138,10 +138,10 @@ export function Hero() {
 
             <h1 className="mx-auto max-w-3xl text-4xl font-bold leading-[1.06] tracking-tight text-[#F2F2F2] sm:text-5xl lg:text-6xl xl:text-7xl md:mx-0">
               <span className="hero-heading-line hero-heading-line--first block">
-                I create in code.
+                I create in <span className="hero-heading-accent">code.</span>
               </span>
               <span className="hero-heading-line hero-heading-line--second mt-1.5 block font-light italic text-[#92929A]">
-                And on paper.
+                And on <span className="hero-heading-accent">paper.</span>
               </span>
             </h1>
 

@@ -45,15 +45,8 @@
     --project-status-complete-text: #92929A;
     --project-logo-filter: invert(1);
     --footer-highlight-color: #FFFFFF;
-    --tech-icon-yellow: #D6B85F;
-    --tech-icon-blue: #6F98D8;
-    --tech-icon-cyan: #62B8C6;
-    --tech-icon-violet: #A58BD5;
-    --tech-icon-orange: #D58A63;
-    --tech-icon-pink: #C984A6;
-    --tech-icon-green: #72B58A;
-    --tech-icon-rose: #C9787D;
-    --tech-icon-slate: #A7A7B0;
+    --tech-icon-blue: var(--accent-text);
+    --tech-icon-muted: var(--text-secondary);
   }
 
   html[data-theme="light"] {
@@ -113,15 +106,7 @@
     --project-status-complete-text: #55534F;
     --project-logo-filter: none;
     --footer-highlight-color: var(--accent-text);
-    --tech-icon-yellow: #A67C00;
-    --tech-icon-blue: #315F9E;
-    --tech-icon-cyan: #207D8A;
-    --tech-icon-violet: #7355A4;
-    --tech-icon-orange: #A95630;
-    --tech-icon-pink: #9A4F78;
-    --tech-icon-green: #3F7656;
-    --tech-icon-rose: #A44D56;
-    --tech-icon-slate: #66636D;
+    --tech-icon-muted: var(--text-secondary);
   }
 
   html {
@@ -1271,40 +1256,12 @@ html.theme-transitioning *:not(.theme-transition-overlay) {
   color: rgb(255 255 255 / 72%) !important;
 }
 
-.tech-icon--yellow {
-  color: var(--tech-icon-yellow);
-}
-
 .tech-icon--blue {
   color: var(--tech-icon-blue);
 }
 
-.tech-icon--cyan {
-  color: var(--tech-icon-cyan);
-}
-
-.tech-icon--violet {
-  color: var(--tech-icon-violet);
-}
-
-.tech-icon--orange {
-  color: var(--tech-icon-orange);
-}
-
-.tech-icon--pink {
-  color: var(--tech-icon-pink);
-}
-
-.tech-icon--green {
-  color: var(--tech-icon-green);
-}
-
-.tech-icon--rose {
-  color: var(--tech-icon-rose);
-}
-
-.tech-icon--slate {
-  color: var(--tech-icon-slate);
+.tech-icon--muted {
+  color: var(--tech-icon-muted);
 }
 
 .accent-group-hover {

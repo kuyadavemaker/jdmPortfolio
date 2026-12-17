@@ -5,7 +5,8 @@ import {
   Database,
   Wrench,
   Sparkles,
-  FileCode2,
+  Braces,
+  FileType2,
   Atom,
   Smartphone,
   Layout,
@@ -15,120 +16,102 @@ import {
   Zap,
   ShieldCheck,
   AlignLeft,
-  Server,
+  ServerCog,
   HardDrive,
   Cloud,
-  Layers,
+  Layers3,
   Cpu,
   GitBranch,
   Github,
   Flame,
-  Terminal,
-  PenTool,
-  Send,
+  SquareTerminal,
+  Figma,
   Bot,
   Orbit,
+  Binary,
+  ScanLine,
 } from "lucide-react";
 
 export function TechStack() {
   const getCategoryIcon = (id) => {
+    const iconClass = "w-4 h-4 tech-icon tech-icon--blue";
+
     switch (id) {
       case "frontend":
-        return <Code2 className="w-4 h-4 text-[#F2F2F2]" />;
+        return <Code2 className={iconClass} />;
       case "backend":
-        return <Database className="w-4 h-4 text-[#F2F2F2]" />;
+        return <Database className={iconClass} />;
       case "tools":
-        return <Wrench className="w-4 h-4 text-[#F2F2F2]" />;
+        return <Wrench className={iconClass} />;
       case "ai":
-        return <Sparkles className="w-4 h-4 text-[#F2F2F2]" />;
+        return <Sparkles className={iconClass} />;
       default:
-        return <Code2 className="w-4 h-4 text-[#F2F2F2]" />;
+        return <Code2 className={iconClass} />;
     }
   };
 
   const getTechIcon = (iconKey) => {
-    const toneByIcon = {
-      js: "yellow",
-      ts: "blue",
-      react: "cyan",
-      mobile: "violet",
-      html: "orange",
-      css: "blue",
-      tailwind: "cyan",
-      styled: "pink",
-      vite: "violet",
-      lint: "green",
-      format: "slate",
-      php: "violet",
-      node: "green",
-      python: "blue",
-      mysql: "orange",
-      postgres: "blue",
-      supabase: "green",
-      firebase: "orange",
-      laravel: "rose",
-      git: "orange",
-      github: "slate",
-      vscode: "blue",
-      figma: "rose",
-      postman: "orange",
-      claude: "violet",
-      codex: "violet",
-      antigravity: "cyan",
+    const iconProps = {
+      className: "w-3.5 h-3.5 flex-shrink-0 tech-icon tech-icon--muted",
+      strokeWidth: 1.75,
+      "aria-hidden": true,
     };
-    const iconClass = `w-3.5 h-3.5 flex-shrink-0 tech-icon tech-icon--${toneByIcon[iconKey] || "slate"}`;
+
     switch (iconKey) {
       case "js":
+        return <Braces {...iconProps} />;
       case "ts":
-        return <FileCode2 className={iconClass} />;
+        return <FileType2 {...iconProps} />;
       case "react":
-        return <Atom className={iconClass} />;
+        return <Atom {...iconProps} />;
       case "mobile":
-        return <Smartphone className={iconClass} />;
+        return <Smartphone {...iconProps} />;
       case "html":
-        return <Layout className={iconClass} />;
+        return <Layout {...iconProps} />;
       case "css":
-        return <Palette className={iconClass} />;
+        return <Palette {...iconProps} />;
       case "tailwind":
-        return <Wind className={iconClass} />;
+        return <Wind {...iconProps} />;
       case "styled":
-        return <Paintbrush className={iconClass} />;
+        return <Paintbrush {...iconProps} />;
       case "vite":
-        return <Zap className={iconClass} />;
+        return <Zap {...iconProps} />;
       case "lint":
-        return <ShieldCheck className={iconClass} />;
+        return <ShieldCheck {...iconProps} />;
       case "format":
-        return <AlignLeft className={iconClass} />;
+        return <AlignLeft {...iconProps} />;
       case "php":
-      case "node":
-      case "python":
-        return <Server className={iconClass} />;
+        return <Code2 {...iconProps} />;
       case "mysql":
+        return <Database {...iconProps} />;
       case "postgres":
-        return <HardDrive className={iconClass} />;
+        return <HardDrive {...iconProps} />;
       case "supabase":
-        return <Cloud className={iconClass} />;
+        return <Cloud {...iconProps} />;
       case "firebase":
-        return <Flame className={iconClass} />;
+        return <Flame {...iconProps} />;
       case "laravel":
-        return <Layers className={iconClass} />;
+        return <Layers3 {...iconProps} />;
+      case "node":
+        return <ServerCog {...iconProps} />;
+      case "python":
+        return <Binary {...iconProps} />;
       case "git":
-        return <GitBranch className={iconClass} />;
+        return <GitBranch {...iconProps} />;
       case "github":
-        return <Github className={iconClass} />;
+        return <Github {...iconProps} />;
       case "vscode":
-        return <Terminal className={iconClass} />;
+        return <SquareTerminal {...iconProps} />;
       case "figma":
-        return <PenTool className={iconClass} />;
-      case "postman":
-        return <Send className={iconClass} />;
+        return <Figma {...iconProps} />;
       case "claude":
+        return <Bot {...iconProps} />;
       case "codex":
-        return <Bot className={iconClass} />;
+        return <ScanLine {...iconProps} />;
       case "antigravity":
-        return <Orbit className={iconClass} />;
+        return <Orbit {...iconProps} />;
       default:
-        return <Cpu className={iconClass} />;
+        return <Cpu {...iconProps} />;
     }
   };
 

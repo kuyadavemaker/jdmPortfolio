@@ -3,7 +3,7 @@ import { ArtworkVisual } from "./ArtworkVisual";
 import { ArtworkLikes } from "./ArtworkLikes";
 import { ArtworkComments } from "./ArtworkComments";
 import { X, ChevronLeft, ChevronRight, Maximize2, Minimize2, Info, Sparkles, Layers, MessageSquare } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { useArtworkComments } from "../../hooks/useArtworkComments";
 
 const EMPTY_COMMENTS = [];
@@ -19,6 +19,8 @@ export function ArtworkDetail({
   const detailsRef = useRef(null);
   const commentsTriggerRef = useRef(null);
   const wasCommentsOpenRef = useRef(false);
+  const scrollLockRef = useRef(null);
+  const prefersReducedMotion = useReducedMotion();
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [isCommentsOpen, setIsCommentsOpen] = useState(false);
   const {
@@ -53,8 +55,6 @@ export function ArtworkDetail({
     if (!artwork) return undefined;
 
     const scrollY = window.scrollY;
-    const htmlOverflow = document.documentElement.style.overflow;
-    const htmlScrollBehavior = document.documentElement.style.scrollBehavior;
     const bodyStyles = {
       overflow: document.body.style.overflow,
       position: document.body.style.position,
@@ -62,24 +62,37 @@ export function ArtworkDetail({
       left: document.body.style.left,
       right: document.body.style.right,
       width: document.body.style.width,
+      paddingRight: document.body.style.paddingRight,
     };
 
-    document.documentElement.style.overflow = "hidden";
+    const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
+    scrollLockRef.current = { scrollY, bodyStyles, htmlScrollBehavior: document.documentElement.style.scrollBehavior };
+
     document.body.style.overflow = "hidden";
     document.body.style.position = "fixed";
     document.body.style.top = `-${scrollY}px`;
     document.body.style.left = "0";
     document.body.style.right = "0";
     document.body.style.width = "100%";
+    document.body.style.paddingRight = `${scrollbarWidth}px`;
 
-    return () => {
-      document.documentElement.style.overflow = htmlOverflow;
-      Object.assign(document.body.style, bodyStyles);
-      document.documentElement.style.scrollBehavior = "auto";
-      window.scrollTo(0, scrollY);
-      document.documentElement.style.scrollBehavior = htmlScrollBehavior;
-    };
+    return undefined;
   }, [Boolean(artwork)]);
+
+  const releaseScrollLock = () => {
+    const lock = scrollLockRef.current;
+    if (!lock) return;
+
+    Object.assign(document.body.style, lock.bodyStyles);
+    document.documentElement.style.scrollBehavior = "auto";
+    window.scrollTo(0, lock.scrollY);
+    document.documentElement.style.scrollBehavior = lock.htmlScrollBehavior;
+    scrollLockRef.current = null;
+  };
+
+  useEffect(() => () => {
+    releaseScrollLock();
+  }, []);
 
   useEffect(() => {
     if (!artwork) {
@@ -115,31 +128,30 @@ export function ArtworkDetail({
     };
   }, [artwork, onClose, onNext, onPrev, isFullscreen, isCommentsOpen]);
 
-  if (!artwork) return null;
-
   return (
-    <AnimatePresence>
-      <div
-        key="artwork-detail"
-        className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-5 bg-[#0B0B0D]/95 backdrop-blur-md overscroll-none"
-        role="dialog"
-        aria-modal={!isCommentsOpen}
-        aria-hidden={isCommentsOpen}
-        aria-labelledby={isCommentsOpen ? "artwork-comments-title" : "artwork-detail-title"}
-      >
-        {/* Backdrop click */}
-        <div className="absolute inset-0" onClick={onClose} aria-hidden="true" />
-
-        {/* Modal Card */}
-        <motion.div
-          initial={{ opacity: 0, scale: 0.97 }}
-          animate={{ opacity: 1, scale: 1 }}
-          exit={{ opacity: 0, scale: 0.97 }}
-          transition={{ duration: 0.2 }}
-          className={`relative z-10 w-full ${
-            isFullscreen ? "max-w-7xl h-[94svh]" : "max-w-6xl h-[92svh] lg:h-[88svh]"
-          } bg-[#101013] border border-[#29292F] rounded-sm shadow-2xl overflow-hidden flex flex-col lg:flex-row text-left`}
+    <AnimatePresence onExitComplete={releaseScrollLock}>
+      {artwork && (
+        <div
+          key="artwork-detail"
+          className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-5 bg-[#0B0B0D]/95 backdrop-blur-md overscroll-none"
+          role="dialog"
+          aria-modal={!isCommentsOpen}
+          aria-hidden={isCommentsOpen}
+          aria-labelledby={isCommentsOpen ? "artwork-comments-title" : "artwork-detail-title"}
         >
+          {/* Backdrop click */}
+          <div className="absolute inset-0" onClick={onClose} aria-hidden="true" />
+
+          {/* Modal Card */}
+          <motion.div
+            initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.96 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={prefersReducedMotion ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.96 }}
+            transition={{ duration: prefersReducedMotion ? 0 : 0.2 }}
+            className={`relative z-10 w-full ${
+              isFullscreen ? "max-w-7xl h-[94svh]" : "max-w-6xl h-[92svh] lg:h-[88svh]"
+            } bg-[#101013] border border-[#29292F] rounded-sm shadow-2xl overflow-hidden flex flex-col lg:flex-row text-left`}
+          >
           {/* LEFT / TOP SIDE — ARTWORK IMAGE (Centered, uncropped, full visibility on mobile) */}
           <div
             className={`relative ${
@@ -365,8 +377,9 @@ export function ArtworkDetail({
       isOpen={isCommentsOpen}
       onClose={() => setIsCommentsOpen(false)}
         />
-        </motion.div>
-      </div>
+          </motion.div>
+        </div>
+      )}
     </AnimatePresence>
   );
 }

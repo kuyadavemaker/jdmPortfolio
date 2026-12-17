@@ -52,7 +52,7 @@ export function TechStack() {
 
   const getTechIcon = (iconKey) => {
     const iconProps = {
-      className: "w-3.5 h-3.5 flex-shrink-0 tech-icon tech-icon--muted",
+      className: "w-3.5 h-3.5 flex-shrink-0 tech-icon tech-icon--technology",
       strokeWidth: 1.75,
       "aria-hidden": true,
     };

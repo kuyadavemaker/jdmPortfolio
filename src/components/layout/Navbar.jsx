@@ -75,10 +75,6 @@ export function Navbar() {
       flushSync(() => {
         setTheme(nextTheme);
       });
-      const root = document.documentElement;
-      root.dataset.theme = nextTheme;
-      root.classList.toggle("dark", nextTheme === "dark");
-      window.localStorage.setItem("portfolio-theme", nextTheme);
     });
 
     activeViewTransitionRef.current = transition;

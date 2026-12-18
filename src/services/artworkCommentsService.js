@@ -17,13 +17,29 @@ const MAX_COMMENT_LENGTH = 500;
 function formatCommentTimestamp(isoOrDate) {
   const date = isoOrDate ? new Date(isoOrDate) : new Date();
   if (Number.isNaN(date.getTime())) return "";
-  return date.toLocaleDateString("en-US", {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
+
+  const elapsedMinutes = Math.max(0, Math.floor((Date.now() - date.getTime()) / 60000));
+
+  if (elapsedMinutes < 60) {
+    return `${elapsedMinutes}m`;
+  }
+
+  const elapsedHours = Math.floor(elapsedMinutes / 60);
+  if (elapsedHours < 24) {
+    return `${elapsedHours}h`;
+  }
+
+  const elapsedDays = Math.floor(elapsedHours / 24);
+  if (elapsedDays < 7) {
+    return `${elapsedDays}d`;
+  }
+
+  const elapsedWeeks = Math.floor(elapsedDays / 7);
+  if (elapsedWeeks < 5) {
+    return `${elapsedWeeks}w`;
+  }
+
+  return `${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 }
 
 function generateId() {
@@ -130,7 +146,7 @@ function normalizeComment(row, fallbackArtworkId = "") {
     artworkId: row.artwork_id || row.artworkId || fallbackArtworkId,
     author: row.author || "Anonymous Visitor",
     text: row.text || "",
-    timestamp: row.timestamp || formatCommentTimestamp(createdAt),
+    timestamp: createdAt ? formatCommentTimestamp(createdAt) : row.timestamp || "",
     createdAt,
     updatedAt,
     isEdited,

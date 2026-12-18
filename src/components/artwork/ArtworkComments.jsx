@@ -333,7 +333,7 @@ export function ArtworkComments({
             onClick={(event) => event.stopPropagation()}
             onKeyDown={handleKeyDown}
           >
-            <header className="shrink-0 flex items-center justify-between gap-3 px-3 pt-3 pb-2.5 sm:p-4 border-b border-[#29292F]">
+            <header className="shrink-0 flex items-center justify-between gap-2 px-2.5 py-2 sm:px-4 sm:py-3 border-b border-[#29292F]">
               <div className="min-w-0">
                 <h3
                   id="artwork-comments-title"
@@ -351,7 +351,7 @@ export function ArtworkComments({
                 ref={closeBtnRef}
                 type="button"
                 onClick={onClose}
-                className="accent-interactive shrink-0 inline-flex min-h-11 min-w-11 items-center justify-center rounded-sm text-[#92929A] hover:bg-[#16161B] transition-colors focus-visible:outline-none"
+                className="accent-interactive shrink-0 inline-flex min-h-9 min-w-9 items-center justify-center rounded-sm text-[#92929A] hover:bg-[#16161B] transition-colors focus-visible:outline-none"
                 aria-label="Close comments"
               >
                 <X className="w-5 h-5" />
@@ -362,7 +362,7 @@ export function ArtworkComments({
               role="region"
               aria-label="Comment list"
               ref={listRef}
-              className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-3 sm:p-4"
+              className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-2.5 py-2 sm:p-4"
               style={{ WebkitOverflowScrolling: "touch" }}
             >
               {isLoading && comments.length === 0 ? (
@@ -374,7 +374,7 @@ export function ArtworkComments({
                   No visitor comments yet. Be the first to share an impression.
                 </p>
               ) : (
-                <div className="space-y-3">
+                <div className="space-y-2 sm:space-y-3">
                   {actionError && (
                     <p role="alert" className="text-xs text-rose-400 px-1">
                       {actionError}
@@ -391,18 +391,18 @@ export function ArtworkComments({
                     return (
                       <article
                         key={comment.id}
-                        className="p-3 text-sm space-y-1.5 border-b border-[#29292F]/70 last:border-0"
+                        className="px-1 py-2 text-sm space-y-1 sm:px-3 sm:py-3 sm:space-y-1.5 border-b border-[#29292F]/70 last:border-0"
                       >
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="font-mono font-medium text-[#F2F2F2] flex items-center gap-1.5 min-w-0 flex-1">
+                        <div className="flex flex-wrap items-start justify-between gap-x-2 gap-y-1">
+                          <span className="font-mono font-medium text-[#F2F2F2] flex items-start gap-1.5 min-w-0 flex-1">
                             <User className="w-3.5 h-3.5 text-[#92929A] shrink-0" />
-                            <span className="min-w-0 break-words sm:truncate">
+                            <span className="min-w-0 break-words">
                               {comment.author || "Anonymous Visitor"}
                             </span>
                           </span>
-                          <div className="flex items-center gap-1.5 shrink-0">
+                          <div className="flex flex-wrap items-center justify-end gap-x-1 gap-y-0.5 shrink-0 max-w-full">
                             {comment.timestamp && (
-                              <time className="font-mono text-[11px] text-[#65656D] flex items-center gap-1">
+                              <time className="font-mono text-[9px] sm:text-[11px] text-[#65656D] flex items-center gap-1">
                                 <Clock className="w-3 h-3" />
                                 <span>{comment.timestamp}</span>
                                 {comment.isEdited && (
@@ -482,7 +482,7 @@ export function ArtworkComments({
                             </div>
                           </div>
                         ) : (
-                          <p className="text-[#92929A] leading-relaxed break-words">
+                          <p className="text-xs sm:text-sm text-[#92929A] leading-relaxed break-words">
                             {comment.text}
                           </p>
                         )}
@@ -538,8 +538,8 @@ export function ArtworkComments({
 
             <form
               onSubmit={handleSubmit}
-              className="shrink-0 px-3 pt-2 pb-3 sm:p-3 border-t border-[#29292F] space-y-2"
-              style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}
+              className="shrink-0 px-2.5 pt-1.5 pb-2 sm:p-3 border-t border-[#29292F] space-y-1.5 sm:space-y-2"
+              style={{ paddingBottom: "max(0.5rem, env(safe-area-inset-bottom))" }}
             >
               {error && (
                 <p role="alert" className="text-sm text-rose-400">
@@ -558,14 +558,14 @@ export function ArtworkComments({
                     onChange={(event) => setAuthor(event.target.value)}
                     placeholder="Your name or handle (optional)"
                     maxLength={40}
-                    className="artwork-comment-field w-full min-h-10 px-3 py-2 text-base sm:text-sm rounded-sm bg-[#111114] border border-[#29292F] text-[#F2F2F2] placeholder:text-[#65656D] focus-visible:outline-none"
+                    className="artwork-comment-field w-full min-h-9 px-2.5 py-1.5 text-base sm:text-sm rounded-sm bg-[#111114] border border-[#29292F] text-[#F2F2F2] placeholder:text-[#65656D] focus-visible:outline-none"
                   />
                 </>
               )}
               <label htmlFor={`comment-${artworkId}`} className="sr-only">
                 Your comment
               </label>
-              <div className="relative flex min-h-14 items-center rounded-sm border border-[#29292F] bg-[#111114] focus-within:border-[#3D3D47] transition-colors">
+              <div className="relative flex min-h-12 items-center rounded-sm border border-[#29292F] bg-[#111114] focus-within:border-[#3D3D47] transition-colors">
                 <textarea
                   id={`comment-${artworkId}`}
                   ref={messageRef}
@@ -575,12 +575,12 @@ export function ArtworkComments({
                   placeholder="Write a comment..."
                   maxLength={500}
                   required
-                  className="artwork-comment-field w-full min-h-11 max-h-28 px-3 py-2.5 pr-14 text-base sm:text-sm bg-transparent text-[#F2F2F2] placeholder:text-[#65656D] focus-visible:outline-none resize-none overflow-y-hidden"
+                  className="artwork-comment-field w-full min-h-10 max-h-28 px-2.5 py-2 pr-12 text-base sm:text-sm bg-transparent text-[#F2F2F2] placeholder:text-[#65656D] focus-visible:outline-none resize-none overflow-y-hidden"
                 />
                 <button
                   type="submit"
                   disabled={isSubmitting || !text.trim()}
-                  className="accent-control absolute right-1.5 bottom-1.5 inline-flex min-h-11 min-w-11 items-center justify-center rounded-full transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                  className="accent-control absolute right-1 bottom-1 inline-flex min-h-10 min-w-10 items-center justify-center rounded-full transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
                   aria-label="Send comment"
                   title="Send comment"
                 >
@@ -595,7 +595,7 @@ export function ArtworkComments({
                       setShowNameField((visible) => !visible);
                       if (showNameField) setAuthor("");
                     }}
-                    className="accent-interactive inline-flex min-h-9 items-center gap-1 px-1 text-[#92929A] font-mono text-[10px] uppercase tracking-wider transition-colors"
+                    className="accent-interactive inline-flex min-h-8 items-center gap-1 px-1 text-[#92929A] font-mono text-[10px] uppercase tracking-wider transition-colors"
                     aria-expanded={showNameField}
                   >
                     <User className="w-3.5 h-3.5" />

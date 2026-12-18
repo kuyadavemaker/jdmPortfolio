@@ -12,7 +12,7 @@ export function ArtworkLikes({ artworkId, initialLikes = 0 }) {
       onClick={toggleLike}
       className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-sm border font-mono text-xs transition-all duration-200 focus-visible:outline-none ${
         hasLiked
-          ? "bg-rose-950/40 border-rose-500/50 text-rose-300"
+          ? "accent-interactive bg-[#111114] border-[#29292F] text-[#92929A]"
           : "accent-interactive bg-[#111114] border-[#29292F] hover:border-[#3D3D47] text-[#92929A]"
       }`}
       aria-label={hasLiked ? "Unlike artwork" : "Like artwork"}
@@ -24,7 +24,9 @@ export function ArtworkLikes({ artworkId, initialLikes = 0 }) {
       >
         <Heart
           className={`w-4 h-4 transition-colors ${
-            hasLiked ? "fill-rose-500 text-rose-500" : "text-[#92929A]"
+            hasLiked
+              ? "artwork-like-icon artwork-like-icon--active fill-current"
+              : "artwork-like-icon artwork-like-icon--inactive"
           }`}
         />
       </motion.div>

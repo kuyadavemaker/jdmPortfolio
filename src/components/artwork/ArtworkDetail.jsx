@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { ArtworkVisual } from "./ArtworkVisual";
 import { ArtworkLikes } from "./ArtworkLikes";
 import { ArtworkComments } from "./ArtworkComments";
-import { X, ChevronLeft, ChevronRight, Maximize2, Minimize2, Info, Sparkles, Layers, MessageSquare } from "lucide-react";
+import { X, ChevronLeft, ChevronRight, Maximize2, Minimize2, Info, Sparkles, Layers, MessageCircleMore } from "lucide-react";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { useArtworkComments } from "../../hooks/useArtworkComments";
 
@@ -260,7 +260,7 @@ export function ArtworkDetail({
                       aria-expanded={isCommentsOpen}
                       aria-controls="artwork-comments-dialog"
                     >
-                      <MessageSquare className="w-4 h-4" />
+                      <MessageCircleMore className="w-4 h-4" />
                       <span>{comments.length}</span>
                     </button>
                   </div>
@@ -329,7 +329,7 @@ export function ArtworkDetail({
                   {comments.length > 0 ? (
                     <div className="text-xs leading-relaxed">
                       <p className="font-mono text-[#F2F2F2] mb-0.5">
-                        {comments[0].author || "Anonymous Visitor"}
+                        {comments[0].author || "Guest"}
                       </p>
                       <p className="text-[#92929A] break-words">{comments[0].text}</p>
                     </div>
@@ -375,7 +375,7 @@ export function ArtworkDetail({
       deleteComment={deleteComment}
       anchorRef={detailsRef}
       isOpen={isCommentsOpen}
-      onClose={() => setIsCommentsOpen(false)}
+      onCloseComments={() => setIsCommentsOpen(false)}
         />
           </motion.div>
         </div>

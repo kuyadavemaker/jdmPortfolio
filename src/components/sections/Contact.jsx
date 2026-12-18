@@ -197,7 +197,7 @@ export function Contact() {
                     value={formState.name}
                     onChange={(e) => setFormState({ ...formState, name: e.target.value })}
                     placeholder="Enter your name"
-                    className="w-full px-3 py-2 rounded-sm bg-[#111114] border border-[#29292F] text-xs text-[#F2F2F2] placeholder:text-[#65656D] focus-visible:outline-none"
+                    className="w-full px-3 py-2 rounded-sm bg-[#111114] border border-[#29292F] text-xs text-[#F2F2F2] placeholder:text-[#65656D]"
                   />
                 </div>
 
@@ -212,7 +212,7 @@ export function Contact() {
                     value={formState.email}
                     onChange={(e) => setFormState({ ...formState, email: e.target.value })}
                     placeholder="name@example.com"
-                    className="w-full px-3 py-2 rounded-sm bg-[#111114] border border-[#29292F] text-xs text-[#F2F2F2] placeholder:text-[#65656D] focus-visible:outline-none"
+                    className="w-full px-3 py-2 rounded-sm bg-[#111114] border border-[#29292F] text-xs text-[#F2F2F2] placeholder:text-[#65656D]"
                   />
                 </div>
 
@@ -227,7 +227,7 @@ export function Contact() {
                     value={formState.message}
                     onChange={(e) => setFormState({ ...formState, message: e.target.value })}
                     placeholder="Describe your project, ideas, or questions..."
-                    className="w-full px-3 py-2 rounded-sm bg-[#111114] border border-[#29292F] text-xs text-[#F2F2F2] placeholder:text-[#65656D] focus-visible:outline-none resize-none"
+                    className="w-full px-3 py-2 rounded-sm bg-[#111114] border border-[#29292F] text-xs text-[#F2F2F2] placeholder:text-[#65656D] resize-none"
                   />
                 </div>
 

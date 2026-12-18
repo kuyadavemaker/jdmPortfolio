@@ -131,7 +131,7 @@ export function Reviews() {
                 id="review-topic"
                 value={topic}
                 onChange={(e) => setTopic(e.target.value)}
-                className="w-full px-3 py-2 rounded-sm bg-[#111114] border border-[#29292F] text-xs text-[#F2F2F2] focus-visible:outline-none"
+                className="w-full px-3 py-2 rounded-sm bg-[#111114] border border-[#29292F] text-xs text-[#F2F2F2]"
               >
                 {REVIEW_TOPICS.map((item) => (
                   <option key={item} value={item}>
@@ -155,7 +155,7 @@ export function Reviews() {
                 onChange={(e) => setAuthor(e.target.value)}
                 placeholder="Visitor name or handle"
                 maxLength={40}
-                className="w-full px-3 py-2 rounded-sm bg-[#111114] border border-[#29292F] text-xs text-[#F2F2F2] placeholder:text-[#65656D] focus-visible:outline-none"
+                className="w-full px-3 py-2 rounded-sm bg-[#111114] border border-[#29292F] text-xs text-[#F2F2F2] placeholder:text-[#65656D]"
               />
             </div>
 
@@ -174,7 +174,7 @@ export function Reviews() {
                 onChange={(e) => setText(e.target.value)}
                 placeholder="Share your thoughts on my portfolio, projects, or artwork..."
                 maxLength={500}
-                className="w-full px-3 py-2 rounded-sm bg-[#111114] border border-[#29292F] text-xs text-[#F2F2F2] placeholder:text-[#65656D] focus-visible:outline-none resize-none"
+                className="w-full px-3 py-2 rounded-sm bg-[#111114] border border-[#29292F] text-xs text-[#F2F2F2] placeholder:text-[#65656D] resize-none"
               />
             </div>
 

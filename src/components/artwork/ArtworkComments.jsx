@@ -3,7 +3,6 @@ import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   Clock,
-  MessageSquare,
   Send,
   User,
   X,
@@ -19,6 +18,22 @@ const LOAD_STEP = 10;
 const MOBILE_SHEET_RATIO = 0.65;
 const MAX_MESSAGE_HEIGHT = 112;
 
+function getSafeAreaInsets() {
+  const probe = document.createElement("div");
+  probe.style.cssText =
+    "position:fixed;visibility:hidden;pointer-events:none;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)";
+  document.body.appendChild(probe);
+
+  const styles = window.getComputedStyle(probe);
+  const insets = {
+    top: Number.parseFloat(styles.paddingTop) || 0,
+    bottom: Number.parseFloat(styles.paddingBottom) || 0,
+  };
+
+  probe.remove();
+  return insets;
+}
+
 export function ArtworkComments({
   artworkTitle,
   artworkId,
@@ -30,7 +45,7 @@ export function ArtworkComments({
   deleteComment,
   anchorRef,
   isOpen,
-  onClose,
+  onCloseComments,
 }) {
   const closeBtnRef = useRef(null);
   const dialogRef = useRef(null);
@@ -135,8 +150,16 @@ export function ArtworkComments({
         return;
       }
 
-      const height = Math.min(viewportHeight * MOBILE_SHEET_RATIO, viewportHeight - 16);
-      const top = viewportBottom - height - 8;
+      const safeArea = getSafeAreaInsets();
+      const safeTop = viewportTop + safeArea.top;
+      const safeBottom = viewportBottom - safeArea.bottom;
+      const availableHeight = Math.max(0, safeBottom - safeTop);
+      const desiredHeight = Math.min(
+        availableHeight * MOBILE_SHEET_RATIO,
+        Math.max(0, availableHeight - 16)
+      );
+      const top = Math.max(safeTop, safeBottom - desiredHeight - 8);
+      const height = Math.min(desiredHeight, Math.max(0, safeBottom - top));
 
       setBounds({
         left: rect.left,
@@ -304,7 +327,6 @@ export function ArtworkComments({
           exit={{ opacity: 0 }}
           transition={{ duration: 0.16 }}
           className="fixed inset-0 z-[70] overscroll-none"
-          onClick={onClose}
         >
           <div
             aria-hidden="true"
@@ -331,6 +353,7 @@ export function ArtworkComments({
             aria-modal="true"
             aria-labelledby="artwork-comments-title"
             onClick={(event) => event.stopPropagation()}
+            onPointerDown={(event) => event.stopPropagation()}
             onKeyDown={handleKeyDown}
           >
             <header className="shrink-0 flex items-center justify-between gap-2 px-2.5 py-2 sm:px-4 sm:py-3 border-b border-[#29292F]">
@@ -339,7 +362,6 @@ export function ArtworkComments({
                   id="artwork-comments-title"
                   className="font-mono text-xs sm:text-sm uppercase tracking-widest text-[#F2F2F2] flex items-center gap-2"
                 >
-                  <MessageSquare className="w-4 h-4 text-[#92929A] shrink-0" />
                   <span>Visitor Comments</span>
                   <span className="text-[#65656D]">({comments.length})</span>
                 </h3>
@@ -350,7 +372,7 @@ export function ArtworkComments({
               <button
                 ref={closeBtnRef}
                 type="button"
-                onClick={onClose}
+                onClick={onCloseComments}
                 className="accent-interactive shrink-0 inline-flex min-h-9 min-w-9 items-center justify-center rounded-sm text-[#92929A] hover:bg-[#16161B] transition-colors focus-visible:outline-none"
                 aria-label="Close comments"
               >
@@ -397,7 +419,7 @@ export function ArtworkComments({
                           <span className="font-mono font-medium text-[#F2F2F2] flex items-start gap-1.5 min-w-0 flex-1">
                             <User className="w-3.5 h-3.5 text-[#92929A] shrink-0" />
                             <span className="min-w-0 break-words">
-                              {comment.author || "Anonymous Visitor"}
+                              {comment.author || "Guest"}
                             </span>
                           </span>
                           <div className="flex flex-wrap items-center justify-end gap-x-1 gap-y-0.5 shrink-0 max-w-full">
@@ -448,7 +470,7 @@ export function ArtworkComments({
                               onChange={(event) => handleEditTextChange(comment.id, event.target.value)}
                               maxLength={500}
                               disabled={isSavingEdit}
-                              className="w-full px-3 py-2 text-base sm:text-sm rounded-sm bg-[#111114] border border-[#29292F] text-[#F2F2F2] placeholder:text-[#65656D] focus-visible:outline-none focus:border-[#3D3D47] resize-y"
+                              className="w-full px-3 py-2 text-base sm:text-sm rounded-sm bg-[#111114] border border-[#29292F] text-[#F2F2F2] placeholder:text-[#65656D] resize-y"
                             />
                             {editError && (
                               <p role="alert" className="text-xs text-rose-400">
@@ -558,7 +580,7 @@ export function ArtworkComments({
                     onChange={(event) => setAuthor(event.target.value)}
                     placeholder="Your name or handle (optional)"
                     maxLength={40}
-                    className="artwork-comment-field w-full min-h-9 px-2.5 py-1.5 text-base sm:text-sm rounded-sm bg-[#111114] border border-[#29292F] text-[#F2F2F2] placeholder:text-[#65656D] focus-visible:outline-none"
+                    className="artwork-comment-field w-full min-h-9 px-2.5 py-1.5 text-base sm:text-sm rounded-sm bg-[#111114] border border-[#29292F] text-[#F2F2F2] placeholder:text-[#65656D]"
                   />
                 </>
               )}
@@ -575,7 +597,7 @@ export function ArtworkComments({
                   placeholder="Write a comment..."
                   maxLength={500}
                   required
-                  className="artwork-comment-field w-full min-h-10 max-h-28 px-2.5 py-2 pr-12 text-base sm:text-sm bg-transparent text-[#F2F2F2] placeholder:text-[#65656D] focus-visible:outline-none resize-none overflow-y-hidden"
+                  className="artwork-comment-field w-full min-h-10 max-h-28 px-2.5 py-2 pr-12 text-base sm:text-sm bg-transparent text-[#F2F2F2] placeholder:text-[#65656D] resize-none overflow-y-hidden"
                 />
                 <button
                   type="submit"

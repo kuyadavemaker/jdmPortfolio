@@ -144,7 +144,10 @@ function normalizeComment(row, fallbackArtworkId = "") {
   return {
     id: row.id,
     artworkId: row.artwork_id || row.artworkId || fallbackArtworkId,
-    author: row.author || "Anonymous Visitor",
+    author:
+      row.author && row.author !== "Anonymous Visitor"
+        ? row.author
+        : "Guest",
     text: row.text || "",
     timestamp: createdAt ? formatCommentTimestamp(createdAt) : row.timestamp || "",
     createdAt,
@@ -155,7 +158,7 @@ function normalizeComment(row, fallbackArtworkId = "") {
 }
 
 function sanitizeAuthor(author) {
-  return (author || "").trim().slice(0, MAX_AUTHOR_LENGTH) || "Anonymous Visitor";
+  return (author || "").trim().slice(0, MAX_AUTHOR_LENGTH) || "Guest";
 }
 
 function sanitizeCommentText(text) {

@@ -1,15 +1,24 @@
 import { useState, useEffect, useCallback } from "react";
 import { artworkCommentsService } from "../services/artworkCommentsService";
+import { getUserFriendlySupabaseError, isSupabaseConfigured } from "../services/supabaseClient";
 
 export function useArtworkComments(artworkId, initialComments = []) {
   const [comments, setComments] = useState(() =>
-    artworkCommentsService.getComments(artworkId, initialComments)
+    isSupabaseConfigured
+      ? initialComments
+      : artworkCommentsService.getComments(artworkId, initialComments)
   );
   const [isLoading, setIsLoading] = useState(false);
+  const [loadError, setLoadError] = useState("");
   const currentVisitorId = artworkCommentsService.getCurrentVisitorId();
 
   useEffect(() => {
-    setComments(artworkCommentsService.getComments(artworkId, initialComments));
+    setComments(
+      isSupabaseConfigured
+        ? initialComments
+        : artworkCommentsService.getComments(artworkId, initialComments)
+    );
+    setLoadError("");
     if (!artworkId) return undefined;
 
     const controller = new AbortController();
@@ -21,11 +30,18 @@ export function useArtworkComments(artworkId, initialComments = []) {
       .then((fetched) => {
         if (isActive) {
           setComments(fetched);
+          setLoadError("");
         }
       })
       .catch((error) => {
-        if (error?.name !== "AbortError") {
+        if (isActive && error?.name !== "AbortError") {
           console.warn("Could not refresh comments", error);
+          setLoadError(
+            getUserFriendlySupabaseError(
+              error,
+              "Comments are temporarily unavailable. Please try again shortly."
+            )
+          );
         }
       })
       .finally(() => {
@@ -44,6 +60,7 @@ export function useArtworkComments(artworkId, initialComments = []) {
     async (author, text) => {
       const newComment = await artworkCommentsService.addComment(artworkId, { author, text });
       setComments((prev) => [newComment, ...prev.filter((c) => c.id !== newComment.id)]);
+      setLoadError("");
       return newComment;
     },
     [artworkId]
@@ -73,6 +90,7 @@ export function useArtworkComments(artworkId, initialComments = []) {
   return {
     comments,
     isLoading,
+    loadError,
     currentVisitorId,
     addComment,
     updateComment,

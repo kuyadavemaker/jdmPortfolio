@@ -1,25 +1,65 @@
 /**
  * Artwork Likes Service
  *
- * Handles reading and writing likes to LocalStorage with Supabase RPC persistence
- * for `artwork_likes` and `artwork_like_voters`.
+ * Handles reading and writing likes via Supabase RPCs when configured,
+ * with LocalStorage used only for non-configured local development.
  */
 
 import { isSupabaseConfigured, supabaseRequest } from "./supabaseClient";
-import { artworkCommentsService } from "./artworkCommentsService";
+import { visitorIdentityService } from "./visitorIdentityService";
 
 const LIKES_STORAGE_KEY = "jd_artwork_likes_v1";
 const USER_LIKED_STORAGE_KEY = "jd_user_liked_artworks_v1";
+const ARTWORK_ID_PATTERN = /^[a-zA-Z0-9_-]{1,80}$/;
+
+function assertValidArtworkId(artworkId) {
+  const cleanId = typeof artworkId === "string" ? artworkId.trim() : "";
+  if (!cleanId || !ARTWORK_ID_PATTERN.test(cleanId)) {
+    throw new Error("Invalid artwork identifier.");
+  }
+  return cleanId;
+}
+
+function readLocalLikeState(artworkId, fallbackCount = 0) {
+  let count = fallbackCount;
+  let hasLiked = false;
+
+  try {
+    const countsRaw = localStorage.getItem(LIKES_STORAGE_KEY);
+    if (countsRaw) {
+      const parsed = JSON.parse(countsRaw);
+      if (parsed && typeof parsed[artworkId] === "number" && Number.isFinite(parsed[artworkId])) {
+        count = Math.max(0, parsed[artworkId]);
+      }
+    }
+  } catch (e) {
+    console.warn("Could not read likes from LocalStorage", e);
+  }
+
+  try {
+    const userRaw = localStorage.getItem(USER_LIKED_STORAGE_KEY);
+    if (userRaw) {
+      const parsed = JSON.parse(userRaw);
+      hasLiked = Boolean(parsed?.[artworkId]);
+    }
+  } catch (e) {
+    console.warn("Could not read user likes from LocalStorage", e);
+  }
+
+  return { count, hasLiked };
+}
 
 function writeLocalLikeState(artworkId, count, hasLiked) {
   try {
     const countsRaw = localStorage.getItem(LIKES_STORAGE_KEY);
-    const counts = countsRaw ? JSON.parse(countsRaw) : {};
+    const parsedCounts = countsRaw ? JSON.parse(countsRaw) : {};
+    const counts = parsedCounts && typeof parsedCounts === "object" ? parsedCounts : {};
     counts[artworkId] = count;
     localStorage.setItem(LIKES_STORAGE_KEY, JSON.stringify(counts));
 
     const userRaw = localStorage.getItem(USER_LIKED_STORAGE_KEY);
-    const userState = userRaw ? JSON.parse(userRaw) : {};
+    const parsedUser = userRaw ? JSON.parse(userRaw) : {};
+    const userState = parsedUser && typeof parsedUser === "object" ? parsedUser : {};
     userState[artworkId] = Boolean(hasLiked);
     localStorage.setItem(USER_LIKED_STORAGE_KEY, JSON.stringify(userState));
   } catch (e) {
@@ -27,39 +67,43 @@ function writeLocalLikeState(artworkId, count, hasLiked) {
   }
 }
 
+function parseLikeRpcResponse(rows, contextLabel) {
+  const row = Array.isArray(rows) ? rows[0] : rows;
+  if (
+    !row ||
+    typeof row.like_count !== "number" ||
+    !Number.isInteger(row.like_count) ||
+    row.like_count < 0 ||
+    typeof row.has_liked !== "boolean"
+  ) {
+    throw new Error(`Supabase returned an invalid like ${contextLabel} response.`);
+  }
+
+  return {
+    count: row.like_count,
+    hasLiked: row.has_liked,
+  };
+}
+
 export const artworkLikesService = {
   /**
-   * Synchronously get cached like count for an artwork.
+   * Synchronously get cached/local like count for an artwork.
    */
   getLikes(artworkId, fallbackCount = 0) {
-    try {
-      const stored = localStorage.getItem(LIKES_STORAGE_KEY);
-      if (stored) {
-        const parsed = JSON.parse(stored);
-        if (typeof parsed[artworkId] === "number") {
-          return parsed[artworkId];
-        }
-      }
-    } catch (e) {
-      console.warn("Could not read likes from LocalStorage", e);
+    if (!artworkId || isSupabaseConfigured) {
+      return fallbackCount;
     }
-    return fallbackCount;
+    return readLocalLikeState(artworkId, fallbackCount).count;
   },
 
   /**
-   * Synchronously check if current visitor has liked this artwork.
+   * Synchronously check if current visitor has liked this artwork (local mode only).
    */
   hasUserLiked(artworkId) {
-    try {
-      const stored = localStorage.getItem(USER_LIKED_STORAGE_KEY);
-      if (stored) {
-        const parsed = JSON.parse(stored);
-        return Boolean(parsed[artworkId]);
-      }
-    } catch (e) {
-      console.warn("Could not read user likes from LocalStorage", e);
+    if (!artworkId || isSupabaseConfigured) {
+      return false;
     }
-    return false;
+    return readLocalLikeState(artworkId).hasLiked;
   },
 
   /**
@@ -71,69 +115,50 @@ export const artworkLikesService = {
     }
 
     if (!isSupabaseConfigured) {
-      return {
-        count: this.getLikes(artworkId, fallbackCount),
-        hasLiked: this.hasUserLiked(artworkId),
-      };
+      return readLocalLikeState(artworkId, fallbackCount);
     }
 
-    const visitorId = artworkCommentsService.getCurrentVisitorId();
+    const validArtworkId = assertValidArtworkId(artworkId);
+    const visitorId = visitorIdentityService.getCurrentVisitorId();
     const rows = await supabaseRequest("rpc/get_artwork_like_state", {
       method: "POST",
       signal,
       body: {
-        p_artwork_id: artworkId,
+        p_artwork_id: validArtworkId,
         p_visitor_id: visitorId,
-        p_initial_likes: fallbackCount,
       },
     });
 
-    const row = Array.isArray(rows) ? rows[0] : rows;
-    if (!row || typeof row.like_count !== "number") {
-      return {
-        count: this.getLikes(artworkId, fallbackCount),
-        hasLiked: this.hasUserLiked(artworkId),
-      };
-    }
-
-    writeLocalLikeState(artworkId, row.like_count, Boolean(row.has_liked));
-
-    return {
-      count: row.like_count,
-      hasLiked: Boolean(row.has_liked),
-    };
+    return parseLikeRpcResponse(rows, "state");
   },
 
   /**
-   * Toggle like state for the artwork.
+   * Toggle like state for the artwork atomically on Supabase when configured.
    * Returns { count: number, hasLiked: boolean }.
    */
-  async toggleLike(artworkId, currentLikes, fallbackCount = 0) {
+  async toggleLike(artworkId, currentLikes) {
+    const validArtworkId = assertValidArtworkId(artworkId);
+
     if (isSupabaseConfigured) {
-      const visitorId = artworkCommentsService.getCurrentVisitorId();
+      const visitorId = visitorIdentityService.getCurrentVisitorId();
       const rows = await supabaseRequest("rpc/toggle_artwork_like", {
         method: "POST",
         body: {
-          p_artwork_id: artworkId,
+          p_artwork_id: validArtworkId,
           p_visitor_id: visitorId,
-          p_initial_likes: fallbackCount,
         },
       });
-      const row = Array.isArray(rows) ? rows[0] : rows;
-      if (row && typeof row.like_count === "number") {
-        writeLocalLikeState(artworkId, row.like_count, Boolean(row.has_liked));
-        return {
-          count: row.like_count,
-          hasLiked: Boolean(row.has_liked),
-        };
-      }
+      return parseLikeRpcResponse(rows, "toggle");
     }
 
-    const isLiked = this.hasUserLiked(artworkId);
+    const isLiked = this.hasUserLiked(validArtworkId);
     const newLikedState = !isLiked;
-    const newCount = newLikedState ? currentLikes + 1 : Math.max(0, currentLikes - 1);
+    const baseLikes = typeof currentLikes === "number" && Number.isFinite(currentLikes)
+      ? Math.max(0, currentLikes)
+      : 0;
+    const newCount = newLikedState ? baseLikes + 1 : Math.max(0, baseLikes - 1);
 
-    writeLocalLikeState(artworkId, newCount, newLikedState);
+    writeLocalLikeState(validArtworkId, newCount, newLikedState);
 
     return {
       count: newCount,

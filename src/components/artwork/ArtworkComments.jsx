@@ -12,6 +12,7 @@ import {
   Check,
 } from "lucide-react";
 import { artworkCommentsService } from "../../services/artworkCommentsService";
+import { getUserFriendlySupabaseError } from "../../services/supabaseClient";
 
 const INITIAL_VISIBLE = 10;
 const LOAD_STEP = 10;
@@ -39,6 +40,7 @@ export function ArtworkComments({
   artworkId,
   comments,
   isLoading = false,
+  loadError = "",
   currentVisitorId,
   addComment,
   updateComment,
@@ -205,7 +207,12 @@ export function ArtworkComments({
       setAuthor("");
       setShowNameField(false);
     } catch (submitError) {
-      setError(submitError.message || "Failed to post comment.");
+      setError(
+        getUserFriendlySupabaseError(
+          submitError,
+          "Could not post your comment right now. Please try again."
+        )
+      );
     } finally {
       setIsSubmitting(false);
       submitLockRef.current = false;
@@ -250,7 +257,12 @@ export function ArtworkComments({
       setEditingCommentId(null);
       setEditText("");
     } catch (saveError) {
-      setEditError(saveError.message || "Failed to update comment.");
+      setEditError(
+        getUserFriendlySupabaseError(
+          saveError,
+          "Could not update your comment right now. Please try again."
+        )
+      );
     } finally {
       setIsSavingEdit(false);
       editLockRef.current = false;
@@ -275,7 +287,12 @@ export function ArtworkComments({
       artworkCommentsService.clearEditDraft(artworkId, commentId);
       setConfirmDeleteId(null);
     } catch (deleteError) {
-      setActionError(deleteError.message || "Failed to delete comment.");
+      setActionError(
+        getUserFriendlySupabaseError(
+          deleteError,
+          "Could not delete this comment right now. Please try again."
+        )
+      );
     } finally {
       setDeletingCommentId(null);
       deleteLockRef.current = false;
@@ -391,12 +408,21 @@ export function ArtworkComments({
                 <p className="py-8 text-center text-sm text-[#65656D]">
                   Loading comments...
                 </p>
+              ) : loadError && comments.length === 0 ? (
+                <p role="alert" className="py-8 text-center text-xs text-rose-400 px-2">
+                  {loadError}
+                </p>
               ) : comments.length === 0 ? (
                 <p className="py-8 text-center text-sm text-[#65656D]">
                   No visitor comments yet. Be the first to share an impression.
                 </p>
               ) : (
                 <div className="space-y-2 sm:space-y-3">
+                  {loadError && (
+                    <p role="alert" className="text-xs text-rose-400 px-1">
+                      {loadError}
+                    </p>
+                  )}
                   {actionError && (
                     <p role="alert" className="text-xs text-rose-400 px-1">
                       {actionError}
@@ -404,7 +430,10 @@ export function ArtworkComments({
                   )}
                   {visibleComments.map((comment) => {
                     const isOwner = Boolean(
-                      currentVisitorId && comment.visitorId && comment.visitorId === currentVisitorId
+                      comment.isOwner ||
+                        (currentVisitorId &&
+                          comment.visitorId &&
+                          comment.visitorId === currentVisitorId)
                     );
                     const isEditing = editingCommentId === comment.id;
                     const isConfirmingDelete = confirmDeleteId === comment.id;
@@ -470,7 +499,7 @@ export function ArtworkComments({
                               onChange={(event) => handleEditTextChange(comment.id, event.target.value)}
                               maxLength={500}
                               disabled={isSavingEdit}
-                              className="w-full px-3 py-2 text-base sm:text-sm rounded-sm bg-[#111114] border border-[#29292F] text-[#F2F2F2] placeholder:text-[#65656D] resize-y"
+                              className="w-full px-3 py-2 text-base sm:text-sm rounded-sm bg-[#111114] !border !border-solid !border-[color:var(--border,#29292F)] hover:!border-[color:var(--border-hover,#3D3D47)] focus:!border focus:!border-solid focus:!border-[color:var(--accent-indicator,#6580F7)] text-[#F2F2F2] placeholder:text-[#65656D] resize-y transition-colors"
                             />
                             {editError && (
                               <p role="alert" className="text-xs text-rose-400">
@@ -580,7 +609,7 @@ export function ArtworkComments({
                     onChange={(event) => setAuthor(event.target.value)}
                     placeholder="Your name or handle (optional)"
                     maxLength={40}
-                    className="artwork-comment-field w-full min-h-9 px-2.5 py-1.5 text-base sm:text-sm rounded-sm bg-[#111114] border border-[#29292F] text-[#F2F2F2] placeholder:text-[#65656D]"
+                    className="artwork-comment-field w-full min-h-9 px-2.5 py-1.5 text-base sm:text-sm rounded-sm bg-[#111114] !border !border-solid !border-[color:var(--border,#29292F)] hover:!border-[color:var(--border-hover,#3D3D47)] focus:!border focus:!border-solid focus:!border-[color:var(--accent-indicator,#6580F7)] text-[#F2F2F2] placeholder:text-[#65656D] transition-colors"
                   />
                 </>
               )}

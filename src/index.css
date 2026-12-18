@@ -11,6 +11,7 @@
     --text-primary: #F2F2F2;
     --text-secondary: #92929A;
     --border: #29292F;
+    --border-hover: #3D3D47;
     --accent-color: #1E44D5;
     --accent-hover: #1738B5;
     --accent-text: #6580F7;
@@ -1292,7 +1293,9 @@ html.theme-transitioning *:not(.theme-transition-overlay) {
 }
 
 .accent-link,
-.accent-icon {
+.accent-icon,
+html[data-theme="light"] .accent-link,
+html[data-theme="light"] .accent-icon {
   color: var(--accent-text) !important;
 }
 

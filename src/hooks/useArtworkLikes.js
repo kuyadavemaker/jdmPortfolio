@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { artworkLikesService } from "../services/artworkLikesService";
+import { getUserFriendlySupabaseError } from "../services/supabaseClient";
 
 export function useArtworkLikes(artworkId, initialCount = 0) {
   const toggleLockRef = useRef(false);
@@ -9,10 +10,13 @@ export function useArtworkLikes(artworkId, initialCount = 0) {
   const [hasLiked, setHasLiked] = useState(() =>
     artworkLikesService.hasUserLiked(artworkId)
   );
+  const [isUpdating, setIsUpdating] = useState(false);
+  const [error, setError] = useState("");
 
   useEffect(() => {
     setLikes(artworkLikesService.getLikes(artworkId, initialCount));
     setHasLiked(artworkLikesService.hasUserLiked(artworkId));
+    setError("");
     if (!artworkId) return undefined;
 
     const controller = new AbortController();
@@ -24,11 +28,12 @@ export function useArtworkLikes(artworkId, initialCount = 0) {
         if (isActive) {
           setLikes(state.count);
           setHasLiked(state.hasLiked);
+          setError("");
         }
       })
-      .catch((error) => {
-        if (error?.name !== "AbortError") {
-          console.warn("Could not refresh artwork likes", error);
+      .catch((fetchError) => {
+        if (isActive && fetchError?.name !== "AbortError") {
+          console.warn("Could not refresh artwork likes", fetchError);
         }
       });
 
@@ -41,24 +46,33 @@ export function useArtworkLikes(artworkId, initialCount = 0) {
   const toggleLike = useCallback(async () => {
     if (toggleLockRef.current || !artworkId) return;
 
-    const optimisticLiked = !hasLiked;
-    const optimisticCount = optimisticLiked ? likes + 1 : Math.max(0, likes - 1);
+    const previousLiked = hasLiked;
+    const previousLikes = likes;
+    const optimisticLiked = !previousLiked;
+    const optimisticCount = optimisticLiked ? previousLikes + 1 : Math.max(0, previousLikes - 1);
+
+    setError("");
     setHasLiked(optimisticLiked);
     setLikes(optimisticCount);
+    setIsUpdating(true);
 
     try {
       toggleLockRef.current = true;
-      const result = await artworkLikesService.toggleLike(artworkId, likes, initialCount);
+      const result = await artworkLikesService.toggleLike(artworkId, previousLikes);
       setLikes(result.count);
       setHasLiked(result.hasLiked);
-    } catch (error) {
-      console.warn("Could not update artwork like", error);
-      setHasLiked(hasLiked);
-      setLikes(likes);
+    } catch (toggleError) {
+      console.warn("Could not update artwork like", toggleError);
+      setHasLiked(previousLiked);
+      setLikes(previousLikes);
+      setError(
+        getUserFriendlySupabaseError(toggleError, "Could not update like. Please try again.")
+      );
     } finally {
+      setIsUpdating(false);
       toggleLockRef.current = false;
     }
-  }, [artworkId, hasLiked, likes, initialCount]);
+  }, [artworkId, hasLiked, likes]);
 
-  return { likes, hasLiked, toggleLike };
+  return { likes, hasLiked, isUpdating, error, toggleLike };
 }

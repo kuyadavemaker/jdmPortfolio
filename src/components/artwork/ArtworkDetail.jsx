@@ -26,6 +26,7 @@ export function ArtworkDetail({
   const {
     comments,
     isLoading: isCommentsLoading,
+    loadError: commentsLoadError,
     currentVisitorId,
     addComment,
     updateComment,
@@ -341,7 +342,7 @@ export function ArtworkDetail({
                   <button
                     type="button"
                     onClick={openComments}
-                    className="accent-link mt-2 font-mono text-[10px] uppercase tracking-wider text-[#92929A] transition-colors focus-visible:outline-none"
+                    className="accent-link mt-2 font-mono text-[10px] uppercase tracking-wider transition-colors focus-visible:outline-none"
                     aria-expanded={isCommentsOpen}
                     aria-controls="artwork-comments-dialog"
                   >
@@ -369,6 +370,7 @@ export function ArtworkDetail({
       artworkId={artwork.id}
       comments={comments}
       isLoading={isCommentsLoading}
+      loadError={commentsLoadError}
       currentVisitorId={currentVisitorId}
       addComment={addComment}
       updateComment={updateComment}

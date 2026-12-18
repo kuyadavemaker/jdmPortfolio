@@ -1,7 +1,18 @@
 import React, { useRef, useState } from "react";
 import { personalInfo } from "../../data/socialLinks";
 import { contactService } from "../../services/contactService";
+import { getUserFriendlySupabaseError } from "../../services/supabaseClient";
 import { Copy, Check, Send, Github, Facebook, Instagram, ArrowUpRight } from "lucide-react";
+
+// The global stylesheet resets borders on every input/textarea with `border: 0 !important`,
+// so these utilities use the important modifier (and focus variants of it) to win.
+// Colors come from the portfolio theme variables so dark and light modes stay consistent.
+const FIELD_CLASS = [
+  "w-full px-3 py-2 rounded-sm bg-[#111114] text-xs text-[#F2F2F2] placeholder:text-[#65656D] transition-colors",
+  "!border !border-solid !border-[color:var(--border,#29292F)]",
+  "hover:!border-[color:var(--border-hover,#3D3D47)]",
+  "focus:!border focus:!border-solid focus:!border-[color:var(--accent-indicator,#6580F7)]",
+].join(" ");
 
 export function Contact() {
   const submitLockRef = useRef(false);
@@ -41,7 +52,12 @@ export function Contact() {
       setFormState({ name: "", email: "", message: "" });
     } catch (error) {
       setStatus("error");
-      setErrorMessage(error?.message || "Failed to send message. Please try again.");
+      setErrorMessage(
+        getUserFriendlySupabaseError(
+          error,
+          "Could not send your message right now. Please try again or copy the email address."
+        )
+      );
     } finally {
       setIsSubmitting(false);
       submitLockRef.current = false;
@@ -197,7 +213,7 @@ export function Contact() {
                     value={formState.name}
                     onChange={(e) => setFormState({ ...formState, name: e.target.value })}
                     placeholder="Enter your name"
-                    className="w-full px-3 py-2 rounded-sm bg-[#111114] border border-[#29292F] text-xs text-[#F2F2F2] placeholder:text-[#65656D]"
+                    className={FIELD_CLASS}
                   />
                 </div>
 
@@ -212,7 +228,7 @@ export function Contact() {
                     value={formState.email}
                     onChange={(e) => setFormState({ ...formState, email: e.target.value })}
                     placeholder="name@example.com"
-                    className="w-full px-3 py-2 rounded-sm bg-[#111114] border border-[#29292F] text-xs text-[#F2F2F2] placeholder:text-[#65656D]"
+                    className={FIELD_CLASS}
                   />
                 </div>
 
@@ -227,7 +243,7 @@ export function Contact() {
                     value={formState.message}
                     onChange={(e) => setFormState({ ...formState, message: e.target.value })}
                     placeholder="Describe your project, ideas, or questions..."
-                    className="w-full px-3 py-2 rounded-sm bg-[#111114] border border-[#29292F] text-xs text-[#F2F2F2] placeholder:text-[#65656D] resize-none"
+                    className={`${FIELD_CLASS} resize-none`}
                   />
                 </div>
 

@@ -29,6 +29,7 @@ export function Hero() {
   const orbitIconRefs = useRef([]);
   const orbitLightDotRef = useRef(null);
   const orbitAnimationRef = useRef(null);
+  const heroHeadingRef = useRef(null);
 
   useEffect(() => {
     const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -41,6 +42,7 @@ export function Hero() {
   useEffect(() => {
     if (prefersReducedMotion) {
       setActiveOrbitIcon(null);
+      heroHeadingRef.current?.classList.remove("is-paused");
       return undefined;
     }
 
@@ -84,23 +86,37 @@ export function Hero() {
       }
     };
 
-    const observer = new IntersectionObserver(([entry]) => {
-      const isVisible = entry.isIntersecting;
-      orbitAnimationRef.current?.classList.toggle("is-active", isVisible);
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        const isVisible = entry.isIntersecting;
 
-      if (isVisible && collisionInterval === null) {
-        detectOrbitCollision();
-        collisionInterval = window.setInterval(detectOrbitCollision, 120);
-      } else if (!isVisible && collisionInterval !== null) {
-        window.clearInterval(collisionInterval);
-        collisionInterval = null;
-        activeLabel = null;
-        setActiveOrbitIcon(null);
-      }
+        if (entry.target === heroHeadingRef.current) {
+          heroHeadingRef.current?.classList.toggle("is-paused", !isVisible);
+          return;
+        }
+
+        if (entry.target === orbitAnimationRef.current) {
+          orbitAnimationRef.current?.classList.toggle("is-active", isVisible);
+
+          if (isVisible && collisionInterval === null) {
+            detectOrbitCollision();
+            collisionInterval = window.setInterval(detectOrbitCollision, 120);
+          } else if (!isVisible && collisionInterval !== null) {
+            window.clearInterval(collisionInterval);
+            collisionInterval = null;
+            activeLabel = null;
+            setActiveOrbitIcon(null);
+          }
+        }
+      });
     }, { rootMargin: "100px" });
 
     if (orbitAnimationRef.current) {
       observer.observe(orbitAnimationRef.current);
+    }
+
+    if (heroHeadingRef.current) {
+      observer.observe(heroHeadingRef.current);
     }
 
     return () => {
@@ -142,12 +158,21 @@ export function Hero() {
               IT Student · Aspiring Full-Stack Developer
             </p>
 
-            <h1 className="mx-auto max-w-3xl text-4xl font-bold leading-[1.06] tracking-tight text-[#F2F2F2] sm:text-5xl lg:text-6xl xl:text-7xl md:mx-0">
+            <h1
+              ref={heroHeadingRef}
+              className="mx-auto max-w-3xl text-4xl font-bold leading-[1.06] tracking-tight text-[#F2F2F2] sm:text-5xl lg:text-6xl xl:text-7xl md:mx-0"
+            >
               <span className="hero-heading-line hero-heading-line--first block">
-                I create in <span className="hero-heading-accent">code.</span>
+                I create in{" "}
+                <span className="hero-heading-accent hero-heading-accent--code">
+                  <span className="hero-heading-code-text">code.</span>
+                </span>
               </span>
               <span className="hero-heading-line hero-heading-line--second mt-1.5 block font-light italic text-[#92929A]">
-                And on <span className="hero-heading-accent">paper.</span>
+                And on{" "}
+                <span className="hero-heading-accent hero-heading-accent--paper">
+                  paper.
+                </span>
               </span>
             </h1>
 

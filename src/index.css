@@ -19,6 +19,7 @@
     --accent-foreground: #FFFFFF;
     --accent-subtle: rgb(30 68 213 / 10%);
     --accent-border: rgb(30 68 213 / 45%);
+    --hero-code-glow: rgb(101 128 247 / 36%);
     --orbit-icon-muted: #92929A;
     --orbit-icon-active: var(--accent-text);
     --orbit-light-color: var(--accent-indicator);
@@ -69,6 +70,7 @@
     --accent-indicator: #1E44D5;
     --accent-subtle: rgb(30 68 213 / 7%);
     --accent-border: rgb(30 68 213 / 30%);
+    --hero-code-glow: rgb(30 68 213 / 18%);
     --accent-background: #22211F;
     --accent-foreground: #FFFFFF;
     --orbit-icon-muted: #6B6760;
@@ -212,6 +214,55 @@
 
 .hero-heading-accent {
   color: var(--accent-text);
+}
+
+.hero-heading-accent--code,
+.hero-heading-accent--paper {
+  position: relative;
+  display: inline-block;
+}
+
+.hero-heading-code-text {
+  display: inline-block;
+  animation: hero-code-loop 7.2s cubic-bezier(0.45, 0, 0.55, 1) 240ms infinite both;
+}
+
+.hero-heading-accent--code::after {
+  content: "";
+  position: absolute;
+  top: 0.12em;
+  left: 0;
+  width: 2px;
+  height: 0.84em;
+  border-radius: 1px;
+  background-color: var(--accent-indicator);
+  pointer-events: none;
+  animation: hero-code-cursor 7.2s cubic-bezier(0.45, 0, 0.55, 1) 240ms infinite both;
+}
+
+.hero-heading-accent--paper {
+  animation: hero-paper-loop 7.2s cubic-bezier(0.45, 0, 0.55, 1) 240ms infinite both;
+}
+
+.hero-heading-accent--paper::after {
+  content: "";
+  position: absolute;
+  right: 0.08em;
+  bottom: -0.04em;
+  left: 0;
+  height: 1.5px;
+  border-radius: 9999px;
+  background-color: var(--accent-text);
+  transform-origin: left center;
+  pointer-events: none;
+  animation: hero-paper-stroke 7.2s cubic-bezier(0.45, 0, 0.55, 1) 240ms infinite both;
+}
+
+.is-paused .hero-heading-code-text,
+.is-paused .hero-heading-accent--code::after,
+.is-paused .hero-heading-accent--paper,
+.is-paused .hero-heading-accent--paper::after {
+  animation-play-state: paused;
 }
 
 .hero-orbit-container .hero-orbit,
@@ -621,6 +672,109 @@ html.theme-snapshot *::after {
   }
 }
 
+@keyframes hero-code-loop {
+  0% {
+    opacity: 0.3;
+    clip-path: inset(-0.08em 100% -0.18em -0.04em);
+    text-shadow: 0 0 0 transparent;
+  }
+
+  6% {
+    text-shadow: 0 0 10px var(--hero-code-glow);
+  }
+
+  16% {
+    opacity: 1;
+    clip-path: inset(-0.08em -0.08em -0.18em -0.04em);
+    text-shadow: 0 0 8px var(--hero-code-glow);
+  }
+
+  23%,
+  84% {
+    opacity: 1;
+    clip-path: inset(-0.08em -0.08em -0.18em -0.04em);
+    text-shadow: 0 0 0 transparent;
+  }
+
+  94%,
+  100% {
+    opacity: 0.3;
+    clip-path: inset(-0.08em 100% -0.18em -0.04em);
+    text-shadow: 0 0 0 transparent;
+  }
+}
+
+@keyframes hero-code-cursor {
+  0% {
+    left: 0%;
+    opacity: 0;
+  }
+
+  2% {
+    left: 0%;
+    opacity: 0.78;
+  }
+
+  16% {
+    left: calc(100% + 0.06em);
+    opacity: 0.78;
+  }
+
+  22%,
+  100% {
+    left: calc(100% + 0.06em);
+    opacity: 0;
+  }
+}
+
+@keyframes hero-paper-loop {
+  0%,
+  15% {
+    opacity: 0.32;
+    transform: translateY(5px);
+  }
+
+  32%,
+  86% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  95%,
+  100% {
+    opacity: 0.32;
+    transform: translateY(5px);
+  }
+}
+
+@keyframes hero-paper-stroke {
+  0%,
+  17% {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+
+  23% {
+    opacity: 0.52;
+  }
+
+  34% {
+    opacity: 0.52;
+    transform: scaleX(1);
+  }
+
+  44% {
+    opacity: 0;
+    transform: scaleX(1);
+  }
+
+  45%,
+  100% {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+}
+
 @keyframes hero-orbit-icon-float {
   0%,
   100% {
@@ -683,6 +837,11 @@ html.theme-snapshot *::after {
 @media (prefers-reduced-motion: reduce) {
   .hero-copy-entrance,
   .hero-heading-line,
+  .hero-heading-code-text,
+  .hero-heading-accent--code,
+  .hero-heading-accent--code::after,
+  .hero-heading-accent--paper,
+  .hero-heading-accent--paper::after,
   .hero-profile-entrance,
   .hero-orbit-light,
   .hero-orbit,
@@ -691,6 +850,21 @@ html.theme-snapshot *::after {
   .hero-visual__annotation,
   .hero-orbit__icon {
     animation: none;
+  }
+
+  .hero-heading-accent--code::after,
+  .hero-heading-accent--paper::after {
+    display: none;
+    opacity: 0;
+  }
+
+  .hero-heading-code-text,
+  .hero-heading-accent--code,
+  .hero-heading-accent--paper {
+    opacity: 1;
+    transform: none;
+    clip-path: none;
+    text-shadow: none;
   }
 
   .hero-orbit {
@@ -702,6 +876,9 @@ html.theme-snapshot *::after {
   }
 
   .hero-heading-line,
+  .hero-heading-code-text,
+  .hero-heading-accent--code,
+  .hero-heading-accent--paper,
   .hero-profile-entrance,
   .hero-visual__annotation,
   .hero-orbit__chip {

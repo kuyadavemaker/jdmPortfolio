@@ -18,7 +18,9 @@ const ARTWORK_ID_PATTERN = /^[a-zA-Z0-9_-]{1,80}$/;
 
 function formatCommentTimestamp(isoOrDate) {
   const date = isoOrDate ? new Date(isoOrDate) : new Date();
-  if (Number.isNaN(date.getTime())) return "";
+  if (Number.isNaN(date.getTime())) {
+    return "";
+  }
 
   const elapsedMinutes = Math.max(0, Math.floor((Date.now() - date.getTime()) / 60000));
 
@@ -158,16 +160,21 @@ export const artworkCommentsService = {
    * Synchronously read cached/local comments for immediate initial render.
    */
   getComments(artworkId, fallbackComments = []) {
-    if (!artworkId) return fallbackComments;
+    if (!artworkId) {
+      return fallbackComments;
+    }
+
     const map = readLocalCommentsMap();
     const currentVisitorId = visitorIdentityService.getCurrentVisitorId();
     const localForArtwork = (map[artworkId] || []).map((c) =>
       normalizeComment(c, artworkId, currentVisitorId)
     );
+
     const existingIds = new Set(localForArtwork.map((c) => c.id));
     const initialFiltered = fallbackComments
       .filter((c) => !existingIds.has(c.id))
       .map((c) => normalizeComment(c, artworkId, currentVisitorId));
+
     return [...localForArtwork, ...initialFiltered];
   },
 
@@ -175,7 +182,9 @@ export const artworkCommentsService = {
    * Fetch comments from Supabase when configured, otherwise from LocalStorage.
    */
   async fetchComments(artworkId, fallbackComments = [], { signal } = {}) {
-    if (!artworkId) return fallbackComments;
+    if (!artworkId) {
+      return fallbackComments;
+    }
 
     if (!isSupabaseConfigured) {
       return this.getComments(artworkId, fallbackComments);
@@ -364,9 +373,13 @@ export const artworkCommentsService = {
   },
 
   getCommentDraft(artworkId) {
-    if (!artworkId) return { author: "", text: "", showNameField: false };
+    if (!artworkId) {
+      return { author: "", text: "", showNameField: false };
+    }
+
     const drafts = readDraftsMap();
     const entry = drafts[`new:${artworkId}`];
+
     return {
       author: typeof entry?.author === "string" ? entry.author : "",
       text: typeof entry?.text === "string" ? entry.text : "",
@@ -375,9 +388,15 @@ export const artworkCommentsService = {
   },
 
   saveCommentDraft(artworkId, draft) {
-    if (!artworkId) return;
+    if (!artworkId) {
+      return;
+    }
+
     const drafts = readDraftsMap();
-    const hasContent = Boolean(draft?.text?.trim() || draft?.author?.trim() || draft?.showNameField);
+    const hasContent = Boolean(
+      draft?.text?.trim() || draft?.author?.trim() || draft?.showNameField
+    );
+
     if (hasContent) {
       drafts[`new:${artworkId}`] = {
         author: (draft.author || "").slice(0, MAX_AUTHOR_LENGTH),
@@ -387,32 +406,45 @@ export const artworkCommentsService = {
     } else {
       delete drafts[`new:${artworkId}`];
     }
+
     writeDraftsMap(drafts);
   },
 
   clearCommentDraft(artworkId) {
-    if (!artworkId) return;
+    if (!artworkId) {
+      return;
+    }
+
     const drafts = readDraftsMap();
     delete drafts[`new:${artworkId}`];
     writeDraftsMap(drafts);
   },
 
   getEditDraft(artworkId, commentId) {
-    if (!artworkId || !commentId) return null;
+    if (!artworkId || !commentId) {
+      return null;
+    }
+
     const drafts = readDraftsMap();
     const value = drafts[`edit:${artworkId}:${commentId}`];
     return typeof value === "string" ? value : null;
   },
 
   saveEditDraft(artworkId, commentId, text) {
-    if (!artworkId || !commentId) return;
+    if (!artworkId || !commentId) {
+      return;
+    }
+
     const drafts = readDraftsMap();
     drafts[`edit:${artworkId}:${commentId}`] = (text || "").slice(0, MAX_COMMENT_LENGTH);
     writeDraftsMap(drafts);
   },
 
   clearEditDraft(artworkId, commentId) {
-    if (!artworkId || !commentId) return;
+    if (!artworkId || !commentId) {
+      return;
+    }
+
     const drafts = readDraftsMap();
     delete drafts[`edit:${artworkId}:${commentId}`];
     writeDraftsMap(drafts);

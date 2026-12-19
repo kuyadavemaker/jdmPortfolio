@@ -59,7 +59,9 @@ export function Hero() {
         const dotCenterY = dotRect.top + dotRect.height / 2;
 
         orbitIconRefs.current.forEach((icon, index) => {
-          if (!icon) return;
+          if (!icon) {
+            return;
+          }
 
           const iconRect = icon.getBoundingClientRect();
           const iconRadius = Math.min(iconRect.width, iconRect.height) / 2;
@@ -97,11 +99,15 @@ export function Hero() {
       }
     }, { rootMargin: "100px" });
 
-    if (orbitAnimationRef.current) observer.observe(orbitAnimationRef.current);
+    if (orbitAnimationRef.current) {
+      observer.observe(orbitAnimationRef.current);
+    }
 
     return () => {
       observer.disconnect();
-      if (collisionInterval !== null) window.clearInterval(collisionInterval);
+      if (collisionInterval !== null) {
+        window.clearInterval(collisionInterval);
+      }
     };
   }, [prefersReducedMotion]);
 
@@ -203,7 +209,9 @@ export function Hero() {
                 );
               }}
               onPointerLeave={(event) => {
-                if (event.pointerType === "mouse") setOrbitLabelsPinned(false);
+                if (event.pointerType === "mouse") {
+                  setOrbitLabelsPinned(false);
+                }
               }}
               className={`hero-visual relative isolate flex items-center justify-center p-6 sm:p-7 md:p-7 lg:p-8 ${
                 orbitLabelsPinned ? "is-labels-pinned" : ""

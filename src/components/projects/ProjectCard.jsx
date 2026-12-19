@@ -17,7 +17,7 @@ export function ProjectCard({ project, onClick, isCenter = false }) {
       tabIndex={0}
       role="button"
       aria-label={`Open details for project: ${project.title}`}
-      className={`group relative w-full min-h-[420px] rounded-sm bg-[#101013] border transition-all duration-300 flex flex-col justify-between cursor-pointer text-left select-none p-4 sm:p-5 ${
+      className={`group relative w-full min-h-[420px] rounded-sm bg-[#101013] border transition-[border-color,box-shadow,background-color] duration-300 flex flex-col justify-between cursor-pointer text-left select-none p-4 sm:p-5 ${
         isCenter
           ? "border-[#3D3D47] shadow-bryl-center bg-[#111114]"
           : "border-[#29292F] shadow-bryl-card hover:border-[#3D3D47]"

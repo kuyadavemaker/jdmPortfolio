@@ -7,7 +7,9 @@ const LOADER_SEEN_KEY = "portfolio-loader-seen";
 export default function App() {
   useEffect(() => {
     const loader = document.getElementById("portfolio-loader");
-    if (!loader) return undefined;
+    if (!loader) {
+      return undefined;
+    }
 
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       loader.remove();

@@ -21,8 +21,13 @@ const MAX_MESSAGE_HEIGHT = 112;
 
 function getSafeAreaInsets() {
   const probe = document.createElement("div");
-  probe.style.cssText =
-    "position:fixed;visibility:hidden;pointer-events:none;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)";
+  probe.style.cssText = [
+    "position:fixed",
+    "visibility:hidden",
+    "pointer-events:none",
+    "padding-top:env(safe-area-inset-top,0px)",
+    "padding-bottom:env(safe-area-inset-bottom,0px)",
+  ].join(";");
   document.body.appendChild(probe);
 
   const styles = window.getComputedStyle(probe);
@@ -94,7 +99,10 @@ export function ArtworkComments({
   }, [artworkId]);
 
   useEffect(() => {
-    if (!artworkId || hydratedDraftArtworkRef.current !== artworkId) return;
+    if (!artworkId || hydratedDraftArtworkRef.current !== artworkId) {
+      return;
+    }
+
     artworkCommentsService.saveCommentDraft(artworkId, { author, text, showNameField });
   }, [artworkId, author, text, showNameField]);
 
@@ -105,15 +113,25 @@ export function ArtworkComments({
   }, [editingCommentId]);
 
   useLayoutEffect(() => {
-    if (!scrollToLatestRef.current) return;
+    if (!scrollToLatestRef.current) {
+      return;
+    }
 
-    if (listRef.current) listRef.current.scrollTop = 0;
+    if (listRef.current) {
+      listRef.current.scrollTop = 0;
+    }
     scrollToLatestRef.current = false;
   }, [comments.length]);
 
   useLayoutEffect(() => {
+    if (!isOpen) {
+      return;
+    }
+
     const message = messageRef.current;
-    if (!message) return;
+    if (!message) {
+      return;
+    }
 
     message.style.height = "auto";
     message.style.height = `${Math.min(message.scrollHeight, MAX_MESSAGE_HEIGHT)}px`;
@@ -122,7 +140,9 @@ export function ArtworkComments({
   }, [text, isOpen]);
 
   useEffect(() => {
-    if (isOpen) closeBtnRef.current?.focus();
+    if (isOpen) {
+      closeBtnRef.current?.focus();
+    }
   }, [isOpen]);
 
   useLayoutEffect(() => {
@@ -195,7 +215,9 @@ export function ArtworkComments({
     event.preventDefault();
     setError("");
 
-    if (submitLockRef.current || !text.trim()) return;
+    if (submitLockRef.current || !text.trim()) {
+      return;
+    }
 
     try {
       submitLockRef.current = true;
@@ -242,7 +264,10 @@ export function ArtworkComments({
   };
 
   const handleSaveEdit = async (comment) => {
-    if (editLockRef.current) return;
+    if (editLockRef.current) {
+      return;
+    }
+
     if (!editText.trim()) {
       setEditError("Comment text cannot be empty.");
       return;
@@ -277,7 +302,9 @@ export function ArtworkComments({
   };
 
   const handleConfirmDelete = async (commentId) => {
-    if (deleteLockRef.current) return;
+    if (deleteLockRef.current) {
+      return;
+    }
 
     try {
       deleteLockRef.current = true;
@@ -300,12 +327,23 @@ export function ArtworkComments({
   };
 
   const handleKeyDown = (event) => {
-    if (event.key !== "Tab") return;
+    if (event.key !== "Tab") {
+      return;
+    }
 
     const focusable = dialogRef.current?.querySelectorAll(
-      'button:not(:disabled), input:not(:disabled), textarea:not(:disabled), [href], [tabindex]:not([tabindex="-1"])'
+      [
+        "button:not(:disabled)",
+        "input:not(:disabled)",
+        "textarea:not(:disabled)",
+        "[href]",
+        '[tabindex]:not([tabindex="-1"])',
+      ].join(", ")
     );
-    if (!focusable?.length) return;
+
+    if (!focusable?.length) {
+      return;
+    }
 
     const first = focusable[0];
     const last = focusable[focusable.length - 1];
@@ -644,7 +682,9 @@ export function ArtworkComments({
                     type="button"
                     onClick={() => {
                       setShowNameField((visible) => !visible);
-                      if (showNameField) setAuthor("");
+                      if (showNameField) {
+                        setAuthor("");
+                      }
                     }}
                     className="accent-interactive inline-flex min-h-8 items-center gap-1 px-1 text-[#92929A] font-mono text-[10px] uppercase tracking-wider transition-colors"
                     aria-expanded={showNameField}

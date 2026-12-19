@@ -37,26 +37,35 @@ export function getUserFriendlySupabaseError(
   error,
   fallbackMessage = "This feature is temporarily unavailable. Please try again shortly."
 ) {
-  if (!error) return fallbackMessage;
+  if (!error) {
+    return fallbackMessage;
+  }
+
   if (error.isTimeout) {
     return "Request timed out. Please try again in a moment.";
   }
+
   if (error.isNetworkError) {
     return "Unable to connect right now. Please check your connection and try again.";
   }
+
   if (error.status === 429) {
     return "Too many requests right now. Please wait a moment and try again.";
   }
+
   if (typeof error.status === "number" && error.status >= 500) {
     return "This feature is temporarily unavailable. Please try again shortly.";
   }
+
   if (error.isUserFacing === true && typeof error.message === "string" && error.message.trim()) {
     return error.message;
   }
+
   const rawMessage = typeof error.message === "string" ? error.message.trim() : "";
   if (rawMessage && SAFE_USER_MESSAGES.has(rawMessage)) {
     return rawMessage;
   }
+
   return fallbackMessage;
 }
 

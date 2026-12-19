@@ -39,7 +39,9 @@ export function Contact() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (submitLockRef.current) return;
+    if (submitLockRef.current) {
+      return;
+    }
 
     setErrorMessage("");
     setStatus("idle");

@@ -25,11 +25,24 @@ export function Navbar() {
     const root = document.documentElement;
     root.dataset.theme = theme;
     root.classList.toggle("dark", theme === "dark");
-    window.localStorage.setItem("portfolio-theme", theme);
+  }, [theme]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem("portfolio-theme", theme);
+    } catch {
+      // Ignore storage errors in restricted browsing modes
+    }
+
+    const themeColorMeta = document.querySelector('meta[name="theme-color"]');
+    if (themeColorMeta) {
+      themeColorMeta.setAttribute("content", theme === "light" ? "#F4F2ED" : "#0B0B0D");
+    }
   }, [theme]);
 
   const beginThemeTransition = (event) => {
     const nextTheme = theme === "dark" ? "light" : "dark";
+    const root = document.documentElement;
 
     if (
       window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
@@ -71,6 +84,9 @@ export function Navbar() {
         )
       ) + 16;
 
+    // Suppress element-level CSS transitions while the new theme snapshot is captured
+    root.classList.add("theme-snapshot");
+
     const transition = document.startViewTransition(() => {
       flushSync(() => {
         setTheme(nextTheme);
@@ -81,9 +97,12 @@ export function Navbar() {
 
     transition.ready
       .then(() => {
-        if (activeViewTransitionRef.current !== transition) return;
+        root.classList.remove("theme-snapshot");
+        if (activeViewTransitionRef.current !== transition) {
+          return;
+        }
 
-        const anim = document.documentElement.animate(
+        const anim = root.animate(
           {
             clipPath: [
               `circle(0px at ${x}px ${y}px)`,
@@ -100,11 +119,12 @@ export function Navbar() {
         activeAnimRef.current = anim;
       })
       .catch(() => {
-        // Ignore skipped or aborted view transitions
+        root.classList.remove("theme-snapshot");
       });
 
     transition.finished
       .finally(() => {
+        root.classList.remove("theme-snapshot");
         if (activeViewTransitionRef.current === transition) {
           activeViewTransitionRef.current = null;
           activeAnimRef.current = null;
@@ -131,8 +151,17 @@ export function Navbar() {
       return;
     }
 
-    const sectionIds = ["home", "about", "tech", "projects", "artwork", "tools", "achievements", "contact"];
-    
+    const sectionIds = [
+      "home",
+      "about",
+      "tech",
+      "projects",
+      "artwork",
+      "tools",
+      "achievements",
+      "contact",
+    ];
+
     // Bottom of page detection (activates contact CTA)
     const windowHeight = window.innerHeight;
     const documentHeight = document.documentElement.scrollHeight;
@@ -161,7 +190,7 @@ export function Navbar() {
   useEffect(() => {
     window.addEventListener("scroll", handleScroll, { passive: true });
     window.addEventListener("resize", handleScroll, { passive: true });
-    
+
     // If the user manually touches the wheel or screen, resume scroll-spy immediately
     const handleUserInteraction = () => {
       if (isClickScrollingRef.current) {
@@ -174,7 +203,7 @@ export function Navbar() {
 
     window.addEventListener("wheel", handleUserInteraction, { passive: true });
     window.addEventListener("touchmove", handleUserInteraction, { passive: true });
-    
+
     handleScroll();
 
     return () => {
@@ -190,7 +219,9 @@ export function Navbar() {
 
   useEffect(() => {
     const updateProgress = () => {
-      if (progressFrameRef.current !== null) return;
+      if (progressFrameRef.current !== null) {
+        return;
+      }
 
       progressFrameRef.current = window.requestAnimationFrame(() => {
         progressFrameRef.current = null;
@@ -276,7 +307,7 @@ export function Navbar() {
 
   return (
     <header
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+      className={`fixed top-0 left-0 right-0 z-50 transition-[background-color,border-color,padding] duration-300 ${
         scrolled
           ? "bg-[#0B0B0D]/90 backdrop-blur-md border-b border-[#29292F] py-3.5"
           : "bg-transparent py-6"
@@ -339,7 +370,7 @@ export function Navbar() {
               href="#contact"
               onClick={(e) => scrollToSection(e, "contact")}
               aria-current={activeSection === "contact" ? "page" : undefined}
-              className={`hidden sm:inline-flex items-center gap-1.5 whitespace-nowrap px-3.5 py-1.5 text-[11px] font-mono uppercase tracking-widest rounded-sm transition-all border ${
+              className={`hidden sm:inline-flex items-center gap-1.5 whitespace-nowrap px-3.5 py-1.5 text-[11px] font-mono uppercase tracking-widest rounded-sm transition-colors border ${
                 activeSection === "contact"
                   ? "accent-control font-semibold"
                   : "bg-[#111114] text-[#F2F2F2] hover:bg-[#16161B] border-[#29292F] hover:border-[#3D3D47]"
@@ -391,7 +422,7 @@ export function Navbar() {
                       href={link.href}
                       onClick={(e) => scrollToSection(e, link.id)}
                       aria-current={isActive ? "page" : undefined}
-                      className={`px-3 py-2 font-mono text-xs uppercase tracking-widest rounded-sm transition-all flex items-center justify-between ${
+                      className={`px-3 py-2 font-mono text-xs uppercase tracking-widest rounded-sm transition-colors flex items-center justify-between ${
                         isActive
                           ? "text-[var(--accent-text)] bg-[#16161B] border-l-2 accent-left-border font-semibold pl-3.5"
                           : "accent-interactive text-[#92929A] hover:bg-[#111114]"

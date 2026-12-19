@@ -16,7 +16,7 @@ export function ArtworkLikes({ artworkId, initialLikes = 0 }) {
         onClick={toggleLike}
         disabled={isUpdating}
         aria-busy={isUpdating}
-        className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-sm border font-mono text-xs transition-all duration-200 focus-visible:outline-none disabled:opacity-70 disabled:cursor-wait ${
+        className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-sm border font-mono text-xs transition-colors duration-200 focus-visible:outline-none disabled:opacity-70 disabled:cursor-wait ${
           hasLiked
             ? "accent-interactive bg-[#111114] border-[#29292F] text-[#92929A]"
             : "accent-interactive bg-[#111114] border-[#29292F] hover:border-[#3D3D47] text-[#92929A]"

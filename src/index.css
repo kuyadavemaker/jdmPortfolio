@@ -518,7 +518,7 @@
 }
 
 :where(a[href], button:not(:disabled), [role="button"]):not([aria-disabled="true"]) {
-  transition-property: all;
+  transition-property: translate, scale, box-shadow, color, background-color, border-color, opacity;
   transition-duration: 180ms;
   transition-timing-function: ease;
 }
@@ -555,6 +555,13 @@
   }
 }
 
+::view-transition,
+::view-transition-group(root),
+::view-transition-old(root),
+::view-transition-new(root) {
+  pointer-events: none;
+}
+
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation: none;
@@ -570,13 +577,12 @@
   will-change: clip-path;
 }
 
-.theme-transition-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  clip-path: circle(0px at var(--theme-reveal-x) var(--theme-reveal-y));
-  animation: theme-light-reveal 700ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+/* Disable per-element CSS transitions during the synchronous View Transition
+   snapshot so every element renders its exact target theme without mid-fade flicker. */
+html.theme-snapshot *,
+html.theme-snapshot *::before,
+html.theme-snapshot *::after {
+  transition: none !important;
 }
 
 @keyframes hero-profile-enter {
@@ -644,16 +650,6 @@
 
   to {
     transform: rotate(360deg);
-  }
-}
-
-@keyframes theme-light-reveal {
-  from {
-    clip-path: circle(10px at var(--theme-reveal-x) var(--theme-reveal-y));
-  }
-
-  to {
-    clip-path: circle(var(--theme-reveal-radius) at var(--theme-reveal-x) var(--theme-reveal-y));
   }
 }
 
@@ -1180,25 +1176,6 @@ html[data-theme="light"] .shadow-bryl-glow {
 @media (prefers-reduced-motion: reduce) {
   .project-preview {
     transition: none;
-  }
-}
-
-html.theme-transitioning,
-html.theme-transitioning *:not(.theme-transition-overlay) {
-  transition:
-    background-color 320ms cubic-bezier(0.22, 0.61, 0.36, 1),
-    color 320ms cubic-bezier(0.22, 0.61, 0.36, 1),
-    border-color 320ms cubic-bezier(0.22, 0.61, 0.36, 1),
-    fill 320ms cubic-bezier(0.22, 0.61, 0.36, 1),
-    stroke 320ms cubic-bezier(0.22, 0.61, 0.36, 1),
-    box-shadow 320ms cubic-bezier(0.22, 0.61, 0.36, 1),
-    outline-color 320ms cubic-bezier(0.22, 0.61, 0.36, 1) !important;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html.theme-transitioning,
-  html.theme-transitioning * {
-    transition: none !important;
   }
 }
 

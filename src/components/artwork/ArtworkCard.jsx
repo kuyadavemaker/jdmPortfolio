@@ -18,7 +18,7 @@ export function ArtworkCard({ artwork, onSelect }) {
       tabIndex={0}
       role="button"
       aria-label={`View artwork: ${artwork.title}, ${artwork.category}, created in ${artwork.date}`}
-      className="group relative bg-[#101013] border border-[#29292F] hover:border-[#3D3D47] rounded-sm overflow-hidden shadow-bryl-card transition-all duration-300 flex flex-col cursor-pointer text-left select-none"
+      className="group relative bg-[#101013] border border-[#29292F] hover:border-[#3D3D47] rounded-sm overflow-hidden shadow-bryl-card transition-[border-color,box-shadow] duration-300 flex flex-col cursor-pointer text-left select-none"
     >
       {/* Artwork Canvas Frame Preserving Aspect Ratio */}
       <div className="relative aspect-[3/4] w-full overflow-hidden bg-[#070709] border-b border-[#29292F]">
@@ -31,7 +31,7 @@ export function ArtworkCard({ artwork, onSelect }) {
         />
 
         {/* Hover Inspect CTA Overlay (Subtle blurred gray, keeps artwork visible) */}
-        <div className="hidden sm:flex absolute inset-0 bg-[#18181B]/45 backdrop-blur-[3px] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-all duration-300 items-center justify-center p-4">
+        <div className="hidden sm:flex absolute inset-0 bg-[#18181B]/45 backdrop-blur-[3px] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-300 items-center justify-center p-4">
           <div className="theme-dark-overlay inline-flex items-center gap-2 px-3.5 py-2 rounded-sm bg-[#111114]/90 border border-[#3D3D47] text-xs font-mono uppercase tracking-widest text-[#F2F2F2] shadow-lg">
             <Maximize2 className="w-3.5 h-3.5 text-[#92929A]" />
             <span>Examine Artifact</span>

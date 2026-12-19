@@ -14,14 +14,20 @@ export function ArtworkGallery() {
       : artworks.filter((item) => item.category === selectedCategory);
 
   const handleNextArtwork = () => {
-    if (!activeArtwork) return;
+    if (!activeArtwork) {
+      return;
+    }
+
     const currentIndex = filteredArtworks.findIndex((a) => a.id === activeArtwork.id);
     const nextIndex = (currentIndex + 1) % filteredArtworks.length;
     setActiveArtwork(filteredArtworks[nextIndex]);
   };
 
   const handlePrevArtwork = () => {
-    if (!activeArtwork) return;
+    if (!activeArtwork) {
+      return;
+    }
+
     const currentIndex = filteredArtworks.findIndex((a) => a.id === activeArtwork.id);
     const prevIndex = (currentIndex - 1 + filteredArtworks.length) % filteredArtworks.length;
     setActiveArtwork(filteredArtworks[prevIndex]);
@@ -59,7 +65,7 @@ export function ArtworkGallery() {
                   key={category}
                   type="button"
                   onClick={() => setSelectedCategory(category)}
-                  className={`px-3 py-1.5 rounded-sm font-mono text-[10px] sm:text-[11px] uppercase tracking-wider transition-all whitespace-nowrap focus-visible:outline-none ${
+                  className={`px-3 py-1.5 rounded-sm font-mono text-[10px] sm:text-[11px] uppercase tracking-wider transition-colors whitespace-nowrap focus-visible:outline-none ${
                     isActive
                       ? "accent-selected"
                       : "accent-interactive bg-[#111114] text-[#92929A] border border-[#29292F]"

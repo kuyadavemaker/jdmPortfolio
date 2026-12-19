@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useLayoutEffect, useRef } from "react";
 
 export function ArtworkVisual({
   image,
@@ -7,24 +7,27 @@ export function ArtworkVisual({
   className = "",
   imgClassName = "object-cover",
 }) {
+  const imgRef = useRef(null);
   const [imgError, setImgError] = useState(false);
   const [imgLoaded, setImgLoaded] = useState(false);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     setImgError(false);
-    setImgLoaded(false);
+    const imgEl = imgRef.current;
+    setImgLoaded(Boolean(imgEl && imgEl.complete && imgEl.naturalWidth > 0));
   }, [image]);
 
   if (image && !imgError) {
     return (
       <div className={`relative w-full h-full overflow-hidden bg-[#070709] flex items-center justify-center select-none ${className}`}>
         <img
+          ref={imgRef}
           src={image}
           alt={title}
           onLoad={() => setImgLoaded(true)}
           onError={() => setImgError(true)}
           decoding="async"
-          className={`w-full h-full transition-opacity duration-300 ${
+          className={`w-full h-full transition-opacity duration-200 ${
             imgLoaded ? "opacity-100" : "opacity-0"
           } ${imgClassName}`}
         />

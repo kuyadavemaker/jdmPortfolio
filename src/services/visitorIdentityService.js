@@ -59,7 +59,10 @@ function createVisitorToken() {
 
 function readStorage(key) {
   try {
-    if (typeof localStorage === "undefined") return null;
+    if (typeof localStorage === "undefined") {
+      return null;
+    }
+
     return localStorage.getItem(key);
   } catch {
     return null;
@@ -68,7 +71,10 @@ function readStorage(key) {
 
 function writeStorage(key, value) {
   try {
-    if (typeof localStorage === "undefined") return false;
+    if (typeof localStorage === "undefined") {
+      return false;
+    }
+
     localStorage.setItem(key, value);
     return true;
   } catch (e) {
@@ -79,11 +85,15 @@ function writeStorage(key, value) {
 
 function readLegacyIdentity() {
   const raw = readStorage(LEGACY_VISITOR_IDENTITY_KEY);
-  if (!raw) return null;
+  if (!raw) {
+    return null;
+  }
 
   try {
     const parsed = JSON.parse(raw);
-    if (!parsed || typeof parsed !== "object") return null;
+    if (!parsed || typeof parsed !== "object") {
+      return null;
+    }
 
     return {
       visitorId: isValidVisitorId(parsed.visitorId) ? parsed.visitorId : null,
@@ -97,9 +107,10 @@ function readLegacyIdentity() {
 function loadOrCreateIdentity() {
   const storedId = readStorage(VISITOR_ID_STORAGE_KEY);
   const storedToken = readStorage(VISITOR_TOKEN_STORAGE_KEY);
-  const legacy = !isValidVisitorId(storedId) || !isValidVisitorToken(storedToken)
-    ? readLegacyIdentity()
-    : null;
+
+  const hasValidStoredIdentity =
+    isValidVisitorId(storedId) && isValidVisitorToken(storedToken);
+  const legacy = hasValidStoredIdentity ? null : readLegacyIdentity();
 
   const visitorId = isValidVisitorId(storedId)
     ? storedId
@@ -108,8 +119,13 @@ function loadOrCreateIdentity() {
     ? storedToken
     : legacy?.visitorToken || createVisitorToken();
 
-  if (visitorId !== storedId) writeStorage(VISITOR_ID_STORAGE_KEY, visitorId);
-  if (visitorToken !== storedToken) writeStorage(VISITOR_TOKEN_STORAGE_KEY, visitorToken);
+  if (visitorId !== storedId) {
+    writeStorage(VISITOR_ID_STORAGE_KEY, visitorId);
+  }
+
+  if (visitorToken !== storedToken) {
+    writeStorage(VISITOR_TOKEN_STORAGE_KEY, visitorToken);
+  }
 
   return { visitorId, visitorToken };
 }

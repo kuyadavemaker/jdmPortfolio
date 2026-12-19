@@ -19,7 +19,10 @@ export function useArtworkComments(artworkId, initialComments = []) {
         : artworkCommentsService.getComments(artworkId, initialComments)
     );
     setLoadError("");
-    if (!artworkId) return undefined;
+
+    if (!artworkId) {
+      return undefined;
+    }
 
     const controller = new AbortController();
     let isActive = true;

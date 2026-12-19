@@ -17,7 +17,10 @@ export function useArtworkLikes(artworkId, initialCount = 0) {
     setLikes(artworkLikesService.getLikes(artworkId, initialCount));
     setHasLiked(artworkLikesService.hasUserLiked(artworkId));
     setError("");
-    if (!artworkId) return undefined;
+
+    if (!artworkId) {
+      return undefined;
+    }
 
     const controller = new AbortController();
     let isActive = true;
@@ -44,7 +47,9 @@ export function useArtworkLikes(artworkId, initialCount = 0) {
   }, [artworkId, initialCount]);
 
   const toggleLike = useCallback(async () => {
-    if (toggleLockRef.current || !artworkId) return;
+    if (toggleLockRef.current || !artworkId) {
+      return;
+    }
 
     const previousLiked = hasLiked;
     const previousLikes = likes;

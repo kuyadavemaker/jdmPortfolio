@@ -1,13 +1,21 @@
 import { useEffect, useRef } from "react";
 
-const FOCUSABLE_SELECTOR =
-  'button:not(:disabled), [href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])';
+const FOCUSABLE_SELECTOR = [
+  "button:not(:disabled)",
+  "[href]",
+  "input:not(:disabled)",
+  "select:not(:disabled)",
+  "textarea:not(:disabled)",
+  '[tabindex]:not([tabindex="-1"])',
+].join(", ");
 
 export function useModalAccessibility({ isOpen, onClose, dialogRef, initialFocusRef }) {
   const previousFocusRef = useRef(null);
 
   useEffect(() => {
-    if (!isOpen) return undefined;
+    if (!isOpen) {
+      return undefined;
+    }
 
     previousFocusRef.current =
       document.activeElement instanceof HTMLElement ? document.activeElement : null;
@@ -28,7 +36,9 @@ export function useModalAccessibility({ isOpen, onClose, dialogRef, initialFocus
         return;
       }
 
-      if (event.key !== "Tab" || !dialogRef?.current) return;
+      if (event.key !== "Tab" || !dialogRef?.current) {
+        return;
+      }
 
       const focusable = Array.from(dialogRef.current.querySelectorAll(FOCUSABLE_SELECTOR));
       if (focusable.length === 0) {
